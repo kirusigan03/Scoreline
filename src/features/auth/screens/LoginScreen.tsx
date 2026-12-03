@@ -27,7 +27,7 @@ interface LoginScreenProps {
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
-  const { colors, spacing, radii } = useTheme();
+  const { colors, radii } = useTheme();
   const dispatch = useAppDispatch();
   const [login, { isLoading }] = useLoginMutation();
   const [apiError, setApiError] = useState<string | null>(null);
@@ -57,7 +57,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       const token = response.accessToken || response.token || '';
       const refreshToken = response.refreshToken || '';
 
-      // Securely persist tokens in Keychain/Keystore
       await saveSecureTokens(token, refreshToken);
 
       const userProfile = {
@@ -69,10 +68,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
         image: response.image,
       };
 
-      // Save non-sensitive user profile in AsyncStorage for offline usage
       await saveCachedUserProfile(userProfile);
 
-      // Update Redux state
       dispatch(
         setCredentials({
           user: userProfile,
@@ -96,24 +93,25 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 
   return (
     <ScreenContainer scrollable keyboardAvoiding withTopInset>
-      <View style={[styles.container, { paddingHorizontal: spacing.lg }]}>
+      <View style={styles.container}>
         {/* Brand Header */}
         <View style={styles.header}>
-          <View style={[styles.logoBadge, { backgroundColor: colors.accentSurface }]}>
-            <Feather name="activity" size={32} color={colors.primary} />
+          <View
+            style={[
+              styles.logoBadge,
+              { backgroundColor: colors.accentSurface, borderColor: colors.border },
+            ]}>
+            <Feather name="activity" size={28} color={colors.primary} />
           </View>
           <AppText variant="display" style={styles.brandTitle}>
             Scoreline
           </AppText>
-          <AppText variant="screenTitle" style={styles.tagline}>
-            Your game. Your world.
-          </AppText>
-          <AppText variant="body" secondary style={styles.description}>
-            Discover teams, follow leagues, and stay connected with real sports updates.
+          <AppText variant="body" secondary center style={styles.description}>
+            Discover clubs, follow leagues, and keep favourites synced offline.
           </AppText>
         </View>
 
-        {/* Demo Credentials Quick-Fill Banner */}
+        {/* Frosted Quick-Fill Demo Pill */}
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={fillDemoCredentials}
@@ -123,7 +121,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
           style={[
             styles.demoBanner,
             {
-              backgroundColor: colors.surface,
+              backgroundColor: colors.card,
               borderColor: colors.border,
               borderRadius: radii.card,
             },
@@ -132,14 +130,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
             <Feather name="key" size={16} color={colors.primary} />
           </View>
           <View style={styles.demoContent}>
-            <AppText variant="label" style={{ color: colors.primary }}>
-              Quick Demo Login
+            <AppText variant="label" style={{ color: colors.textPrimary }}>
+              Quick Demo Access
             </AppText>
             <AppText variant="caption" secondary>
-              Tap to auto-fill (emilys / emilyspass)
+              Tap to auto-fill emilys / emilyspass
             </AppText>
           </View>
-          <Feather name="arrow-right" size={16} color={colors.primary} />
+          <Feather name="arrow-right" size={16} color={colors.textSecondary} />
         </TouchableOpacity>
 
         {/* API Error Feedback */}
@@ -150,9 +148,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
             style={[
               styles.errorBanner,
               {
-                backgroundColor: colors.error + '18',
-                borderColor: colors.error,
-                borderRadius: radii.input,
+                backgroundColor: colors.error + '14',
+                borderColor: colors.error + '40',
+                borderRadius: radii.card,
               },
             ]}>
             <Feather name="alert-triangle" size={18} color={colors.error} style={styles.errorIcon} />
@@ -211,6 +209,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
             </AppText>
             <TouchableOpacity
               onPress={() => navigation.navigate('Register')}
+              style={styles.linkTouch}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <AppText variant="bodyBold" style={{ color: colors.primary }}>
                 Create Account
@@ -225,47 +224,44 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 24,
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 32,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 28,
   },
   logoBadge: {
     width: 64,
     height: 64,
     borderRadius: 32,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
+    marginBottom: 16,
   },
   brandTitle: {
-    fontSize: 28,
-    fontWeight: '800',
-    letterSpacing: 2,
-    marginBottom: 6,
-  },
-  tagline: {
-    fontSize: 22,
-    fontWeight: '700',
     marginBottom: 8,
   },
   description: {
-    textAlign: 'center',
-    maxWidth: 320,
-    lineHeight: 20,
+    maxWidth: 300,
+    lineHeight: 21,
   },
   demoBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    marginBottom: 20,
+    marginBottom: 24,
+    minHeight: 60,
   },
   demoIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -276,9 +272,10 @@ const styles = StyleSheet.create({
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    marginBottom: 16,
+    marginBottom: 18,
   },
   errorIcon: {
     marginRight: 10,
@@ -290,13 +287,18 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   submitBtn: {
-    marginTop: 8,
-    marginBottom: 20,
+    marginTop: 10,
+    marginBottom: 18,
   },
   registerRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 12,
+    minHeight: 48,
+  },
+  linkTouch: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
 });

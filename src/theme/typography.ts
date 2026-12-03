@@ -2,27 +2,28 @@ import { TextStyle } from 'react-native';
 
 export const typography: Record<string, TextStyle> = {
   display: {
-    fontSize: 32,
+    fontSize: 30,
     fontWeight: '700',
-    lineHeight: 40,
-    letterSpacing: -0.5,
+    lineHeight: 36,
+    letterSpacing: -0.6,
   },
   screenTitle: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '700',
-    lineHeight: 32,
-    letterSpacing: -0.3,
+    lineHeight: 30,
+    letterSpacing: -0.4,
   },
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '600',
-    lineHeight: 26,
+    lineHeight: 24,
     letterSpacing: -0.2,
   },
   cardTitle: {
     fontSize: 16,
     fontWeight: '600',
-    lineHeight: 22,
+    lineHeight: 21,
+    letterSpacing: -0.1,
   },
   body: {
     fontSize: 15,
@@ -45,13 +46,14 @@ export const typography: Record<string, TextStyle> = {
     lineHeight: 16,
   },
   label: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
     lineHeight: 18,
   },
   button: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '600',
     lineHeight: 20,
+    letterSpacing: 0.1,
   },
 };

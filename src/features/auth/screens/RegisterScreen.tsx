@@ -21,7 +21,7 @@ interface RegisterScreenProps {
 }
 
 export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
-  const { colors, spacing, radii } = useTheme();
+  const { colors, radii } = useTheme();
   const [register, { isLoading }] = useRegisterMutation();
   const [apiError, setApiError] = useState<string | null>(null);
   const [showSimulatedModal, setShowSimulatedModal] = useState(false);
@@ -79,27 +79,16 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
         title="Create Account"
       />
 
-      <View style={[styles.container, { paddingHorizontal: spacing.lg }]}>
-        <AppText variant="screenTitle" style={styles.title}>
-          Join Scoreline
-        </AppText>
+      <View style={styles.container}>
         <AppText variant="body" secondary style={styles.subtitle}>
-          Create an account to track your favourite clubs and leagues.
+          Join Scoreline to discover clubs and save favourites offline.
         </AppText>
 
-        {/* DummyJSON Notice Banner */}
-        <View
-          style={[
-            styles.noticeCard,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              borderRadius: radii.card,
-            },
-          ]}>
-          <Feather name="info" size={18} color={colors.primary} style={styles.noticeIcon} />
+        {/* Minimal inline DummyJSON note */}
+        <View style={styles.noticeRow}>
+          <Feather name="info" size={15} color={colors.textSecondary} style={styles.noticeIcon} />
           <AppText variant="caption" secondary style={styles.noticeText}>
-            Note: DummyJSON mock API simulates user creation. Real authentication on the next screen uses the verified demo credentials (emilys / emilyspass).
+            DummyJSON simulates account creation. Sign in with demo account emilys / emilyspass.
           </AppText>
         </View>
 
@@ -111,9 +100,9 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
             style={[
               styles.errorBanner,
               {
-                backgroundColor: colors.error + '18',
-                borderColor: colors.error,
-                borderRadius: radii.input,
+                backgroundColor: colors.error + '14',
+                borderColor: colors.error + '40',
+                borderRadius: radii.card,
               },
             ]}>
             <Feather name="alert-triangle" size={18} color={colors.error} style={styles.errorIcon} />
@@ -241,6 +230,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
           </AppText>
           <TouchableOpacity
             onPress={() => navigation.navigate('Login')}
+            style={styles.linkTouch}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <AppText variant="bodyBold" style={{ color: colors.primary }}>
               Sign In
@@ -253,8 +243,8 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
       <ConfirmationDialog
         visible={showSimulatedModal}
         icon="check-circle"
-        title="Registration Simulated"
-        message={`Welcome ${registeredUsername}! DummyJSON registration is simulated and does not store live credentials on its public mock server. Please sign in with the official demo account (emilys / emilyspass).`}
+        title="Account Simulated"
+        message={`Welcome ${registeredUsername}! DummyJSON does not persist new mock accounts remotely. Please sign in using the verified demo credentials (emilys / emilyspass).`}
         confirmText="Go to Sign In"
         cancelText="Close"
         onConfirm={handleSimulatedSuccessConfirm}
@@ -266,23 +256,20 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 16,
-  },
-  title: {
-    marginBottom: 6,
+    paddingHorizontal: 20,
+    paddingTop: 4,
+    paddingBottom: 32,
   },
   subtitle: {
-    marginBottom: 16,
+    marginBottom: 14,
   },
-  noticeCard: {
+  noticeRow: {
     flexDirection: 'row',
-    padding: 12,
-    borderWidth: 1,
-    marginBottom: 20,
     alignItems: 'center',
+    marginBottom: 22,
   },
   noticeIcon: {
-    marginRight: 10,
+    marginRight: 8,
   },
   noticeText: {
     flex: 1,
@@ -291,9 +278,10 @@ const styles = StyleSheet.create({
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    marginBottom: 16,
+    marginBottom: 18,
   },
   errorIcon: {
     marginRight: 10,
@@ -309,13 +297,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   submitBtn: {
-    marginTop: 12,
-    marginBottom: 20,
+    marginTop: 10,
+    marginBottom: 16,
   },
   loginRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 12,
+    minHeight: 48,
+  },
+  linkTouch: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
 });

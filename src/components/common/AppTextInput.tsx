@@ -37,12 +37,12 @@ export const AppTextInput: React.FC<AppTextInputProps> = ({
 
   const handleFocus = (e: any) => {
     setIsFocused(true);
-    onFocus && onFocus(e);
+    onFocus?.(e);
   };
 
   const handleBlur = (e: any) => {
     setIsFocused(false);
-    onBlur && onBlur(e);
+    onBlur?.(e);
   };
 
   const borderColor = error
@@ -104,30 +104,31 @@ const styles = StyleSheet.create({
   },
   label: {
     marginBottom: 8,
+    marginLeft: 4,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 52,
-    borderWidth: 1.5,
-    paddingHorizontal: 14,
+    minHeight: 54,
+    borderWidth: 1,
+    paddingHorizontal: 18,
   },
   input: {
     flex: 1,
     paddingVertical: 12,
   },
   leftIcon: {
-    marginRight: 10,
+    marginRight: 12,
   },
   rightIcon: {
     marginLeft: 8,
   },
   errorText: {
     marginTop: 6,
-    marginLeft: 4,
+    marginLeft: 8,
   },
   hintText: {
     marginTop: 6,
-    marginLeft: 4,
+    marginLeft: 8,
   },
 });

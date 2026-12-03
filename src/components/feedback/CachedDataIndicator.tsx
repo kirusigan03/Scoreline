@@ -27,7 +27,7 @@ export const CachedDataIndicator: React.FC<CachedDataIndicatorProps> = ({
       style={[
         styles.container,
         {
-          backgroundColor: colors.surface,
+          backgroundColor: colors.glassSurface,
           borderColor: colors.border,
           borderRadius: radii.chip,
         },
@@ -35,7 +35,7 @@ export const CachedDataIndicator: React.FC<CachedDataIndicatorProps> = ({
       ]}>
       <Feather name="clock" size={13} color={colors.textSecondary} style={styles.icon} />
       <AppText variant="caption" secondary style={styles.text}>
-        Saved data: {formattedTime}
+        Saved offline • {formattedTime}
       </AppText>
     </View>
   );
@@ -45,11 +45,11 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'center',
-    paddingVertical: 4,
+    alignSelf: 'flex-start',
+    paddingVertical: 6,
     paddingHorizontal: 12,
     borderWidth: 1,
-    marginVertical: 8,
+    marginBottom: 14,
   },
   icon: {
     marginRight: 6,

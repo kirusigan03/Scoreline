@@ -15,24 +15,24 @@ export interface ErrorStateProps {
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
   title = 'Something went wrong',
-  message = 'We encountered an error loading data. Please check your connection and try again.',
+  message = 'Unable to load sports data right now. Please try again.',
   onRetry,
   icon = 'alert-circle',
   style,
 }) => {
-  const { colors, spacing } = useTheme();
+  const { colors } = useTheme();
 
   return (
     <View
       accessible={true}
       accessibilityRole="alert"
-      style={[styles.container, { padding: spacing.xxl }, style]}>
+      style={[styles.container, style]}>
       <View
         style={[
           styles.iconContainer,
-          { backgroundColor: colors.error + '15' },
+          { backgroundColor: colors.error + '14' },
         ]}>
-        <Feather name={icon} size={36} color={colors.error} />
+        <Feather name={icon} size={28} color={colors.error} />
       </View>
       <AppText variant="sectionTitle" center style={styles.title}>
         {title}
@@ -57,24 +57,26 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 36,
+    paddingHorizontal: 20,
     width: '100%',
   },
   iconContainer: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 20,
+    marginBottom: 18,
   },
   title: {
     marginBottom: 8,
   },
   message: {
     marginBottom: 24,
-    maxWidth: 320,
+    maxWidth: 300,
   },
   retryButton: {
-    minWidth: 160,
+    minWidth: 168,
   },
 });

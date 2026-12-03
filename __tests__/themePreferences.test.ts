@@ -27,14 +27,18 @@ describe('Theme Preferences and Design Tokens', () => {
 
   it('should maintain verified contrast tokens in both themes', () => {
     // Dark theme check
-    expect(darkColors.background).toBe('#101820');
-    expect(darkColors.primary).toBe('#C5F451');
-    expect(darkColors.textPrimary).toBe('#F8FAFC');
+    expect(darkColors.background).toBe('#101418');
+    expect(darkColors.surface).toBe('#20262B');
+    expect(darkColors.primary).toBe('#D9F4C7');
+    expect(darkColors.textPrimary).toBe('#F5F7FA');
+    expect(darkColors.textSecondary).toBe('#A4ADB6');
 
     // Light theme check
-    expect(lightColors.background).toBe('#F8FAFC');
-    expect(lightColors.primary).toBe('#365314');
-    expect(lightColors.textPrimary).toBe('#101820');
+    expect(lightColors.background).toBe('#F5F6F8');
+    expect(lightColors.surface).toBe('#FFFFFF');
+    expect(lightColors.primary).toBe('#182820');
+    expect(lightColors.textPrimary).toBe('#15191E');
+    expect(lightColors.textSecondary).toBe('#737C87');
 
     // Light theme must not use white text on light surface
     expect(lightColors.textPrimary).not.toBe('#FFFFFF');

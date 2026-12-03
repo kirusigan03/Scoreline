@@ -22,16 +22,16 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   onAction,
   style,
 }) => {
-  const { colors, spacing } = useTheme();
+  const { colors } = useTheme();
 
   return (
-    <View style={[styles.container, { padding: spacing.xxl }, style]}>
+    <View style={[styles.container, style]}>
       <View
         style={[
           styles.iconContainer,
           { backgroundColor: colors.accentSurface },
         ]}>
-        <Feather name={icon} size={36} color={colors.primary} />
+        <Feather name={icon} size={28} color={colors.primary} />
       </View>
       <AppText variant="sectionTitle" center style={styles.title}>
         {title}
@@ -55,22 +55,24 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 40,
+    paddingHorizontal: 20,
     width: '100%',
   },
   iconContainer: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 20,
+    marginBottom: 18,
   },
   title: {
     marginBottom: 8,
   },
   description: {
     marginBottom: 24,
-    maxWidth: 300,
+    maxWidth: 290,
   },
   actionBtn: {
     minWidth: 180,

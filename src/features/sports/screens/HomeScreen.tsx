@@ -6,8 +6,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  Image,
 } from 'react-native';
-import Feather from 'react-native-vector-icons/Feather';
 import { useTheme } from '../../../theme';
 import {
   AppText,
@@ -24,6 +24,7 @@ import {
 import { CategoryChip, TeamCard } from '../../../components/sports';
 import { API_CONFIG } from '../../../services/api/apiConfig';
 import {
+  useGetSportsCategoriesQuery,
   useGetTeamsByLeagueQuery,
   useLazySearchTeamsQuery,
 } from '../api/sportsApi';
@@ -62,6 +63,11 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [cachedData, setCachedData] = useState<SportsListCache | null>(null);
   const [isUsingCache, setIsUsingCache] = useState(false);
+
+  // Real sports categories imagery from TheSportsDB
+  const { data: sportsCategories } = useGetSportsCategoriesQuery(undefined, {
+    skip: !isOnline,
+  });
 
   // RTK Query for teams by league
   const {
@@ -132,12 +138,20 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     }
   }, [onlineTeams, selectedLeague, selectedCategory, isOnline, dispatch]);
 
-  // If online query failed or offline, fall back to cache
+  // Fall back to cache when offline, or on error if matching cached league exists
   useEffect(() => {
-    if ((!isOnline || isTeamsError) && cachedData?.teams) {
+    if (!isOnline && cachedData?.teams) {
       setIsUsingCache(true);
+    } else if (
+      isTeamsError &&
+      cachedData?.teams &&
+      cachedData.league === selectedLeague
+    ) {
+      setIsUsingCache(true);
+    } else if (onlineTeams && onlineTeams.length > 0) {
+      setIsUsingCache(false);
     }
-  }, [isOnline, isTeamsError, cachedData]);
+  }, [isOnline, isTeamsError, cachedData, selectedLeague, onlineTeams]);
 
   // Debounced search handling
   useEffect(() => {
@@ -145,7 +159,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     if (query.length >= 2 && isOnline) {
       const timer = setTimeout(() => {
         triggerSearch(query);
-      }, 400);
+      }, 450);
       return () => clearTimeout(timer);
     }
   }, [searchQuery, isOnline, triggerSearch]);
@@ -158,14 +172,37 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   // Determine active teams list
   const displayedTeams: Team[] = useMemo(() => {
-    if (searchQuery.trim().length >= 2) {
-      return searchResults || [];
+    const q = searchQuery.trim().toLowerCase();
+    if (q.length >= 2) {
+      if (isOnline) {
+        return searchResults || [];
+      }
+      return (cachedData?.teams || []).filter(
+        (t) =>
+          t.strTeam.toLowerCase().includes(q) ||
+          (t.strLeague || '').toLowerCase().includes(q)
+      );
     }
     if (isUsingCache && cachedData?.teams) {
       return cachedData.teams;
     }
     return onlineTeams || [];
-  }, [searchQuery, searchResults, isUsingCache, cachedData, onlineTeams]);
+  }, [searchQuery, searchResults, isUsingCache, cachedData, onlineTeams, isOnline]);
+
+  const activeLeagueInfo = useMemo(
+    () =>
+      API_CONFIG.POPULAR_LEAGUES.find((l) => l.name === selectedLeague) ||
+      API_CONFIG.POPULAR_LEAGUES[0],
+    [selectedLeague]
+  );
+
+  const heroImageUrl = useMemo(() => {
+    if (!sportsCategories || sportsCategories.length === 0) return undefined;
+    const match = sportsCategories.find(
+      (cat) => cat.strSport.toLowerCase() === activeLeagueInfo.sport.toLowerCase()
+    );
+    return match?.strSportThumb;
+  }, [sportsCategories, activeLeagueInfo]);
 
   const isFavourite = (teamId: string) => {
     return favourites.some((item) => item.idTeam === teamId);
@@ -179,39 +216,36 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     navigation.navigate('TeamDetails', {
       teamId: team.idTeam,
       teamName: team.strTeam,
+      initialTeam: team,
     });
   };
 
   const greetingName = user?.firstName || user?.username || 'Fan';
 
   return (
-    <ScreenContainer withTopInset={false}>
-      {/* Offline Banner */}
-      {!isOnline && <OfflineBanner />}
-
-      {/* Main Header */}
-      <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <View style={styles.brandRow}>
-          <View style={[styles.brandIcon, { backgroundColor: colors.accentSurface }]}>
-            <Feather name="activity" size={20} color={colors.primary} />
-          </View>
-          <View>
-            <AppText variant="caption" secondary style={styles.appTitle}>
-              SCORELINE
-            </AppText>
-            <AppText variant="sectionTitle" numberOfLines={1}>
-              Hello, {greetingName} 👋
-            </AppText>
-          </View>
+    <ScreenContainer withTopInset={true}>
+      {/* Clean Header with Personalized Greeting */}
+      <View style={styles.header}>
+        <View style={styles.greetingContainer}>
+          <AppText variant="caption" secondary style={styles.brandEyebrow}>
+            SCORELINE
+          </AppText>
+          <AppText variant="screenTitle" numberOfLines={1}>
+            Hello, {greetingName}
+          </AppText>
         </View>
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => navigation.navigate('ProfileTab')}
+          accessible={true}
           accessibilityRole="button"
-          accessibilityLabel="Open profile">
-          <Avatar name={greetingName} size={42} uri={user?.image} />
+          accessibilityLabel="Open profile"
+          style={styles.avatarTouch}>
+          <Avatar name={greetingName} size={46} uri={user?.image} />
         </TouchableOpacity>
       </View>
+
+      {!isOnline && <OfflineBanner />}
 
       <FlatList
         data={displayedTeams}
@@ -237,7 +271,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         }
         ListHeaderComponent={
           <View style={styles.headerComponent}>
-            {/* Search Bar */}
+            {/* Floating Search Bar */}
             <SearchBar
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -246,18 +280,17 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             />
 
             {/* Offline Cache Indicator */}
-            {isUsingCache && cachedData?.timestamp && (
+            {isUsingCache && cachedData?.timestamp ? (
               <CachedDataIndicator timestamp={cachedData.timestamp} />
-            )}
+            ) : null}
 
-            {/* Search Active Notification */}
             {searchQuery.trim().length > 0 ? (
               <AppText variant="label" secondary style={styles.searchNotice}>
-                Showing search results for "{searchQuery}"
+                Results for "{searchQuery.trim()}"
               </AppText>
             ) : (
               <>
-                {/* Sports Category Chips */}
+                {/* Segmented Sports Categories */}
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -281,78 +314,109 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                   ))}
                 </ScrollView>
 
-                {/* Featured Sports Discovery Banner */}
+                {/* Editorial Sports Imagery Card */}
                 <View
                   style={[
-                    styles.featuredCard,
+                    styles.heroCard,
                     {
                       backgroundColor: colors.card,
                       borderColor: colors.border,
                       borderRadius: radii.card,
                     },
                   ]}>
-                  <View style={styles.featuredBadgeRow}>
-                    <View style={[styles.liveTag, { backgroundColor: colors.accentSurface }]}>
-                      <View style={[styles.liveDot, { backgroundColor: colors.primary }]} />
+                  {heroImageUrl ? (
+                    <Image
+                      source={{ uri: heroImageUrl }}
+                      style={styles.heroImage}
+                      resizeMode="cover"
+                    />
+                  ) : null}
+                  <View
+                    style={[
+                      styles.heroOverlay,
+                      !heroImageUrl && { backgroundColor: colors.accentSurface },
+                    ]}>
+                    <View style={styles.heroTopRow}>
+                      <View
+                        style={[
+                          styles.sportPill,
+                          {
+                            backgroundColor: heroImageUrl
+                              ? 'rgba(16, 20, 24, 0.68)'
+                              : colors.surface,
+                          },
+                        ]}>
+                        <AppText
+                          variant="caption"
+                          style={{
+                            color: heroImageUrl ? '#FFFFFF' : colors.primary,
+                            fontWeight: '700',
+                          }}>
+                          {activeLeagueInfo.sport.toUpperCase()}
+                        </AppText>
+                      </View>
+                    </View>
+                    <View>
                       <AppText
-                        variant="caption"
-                        style={[styles.featuredTagText, { color: colors.primary }]}>
-                        FEATURED LEAGUE
+                        variant="sectionTitle"
+                        style={{ color: heroImageUrl ? '#FFFFFF' : colors.textPrimary }}>
+                        {selectedLeague}
+                      </AppText>
+                      <AppText
+                        variant="bodySmall"
+                        style={{
+                          color: heroImageUrl ? 'rgba(245, 247, 250, 0.85)' : colors.textSecondary,
+                          marginTop: 4,
+                        }}>
+                        Official club rosters, badges, and venue details
                       </AppText>
                     </View>
-                    <Feather name="trending-up" size={16} color={colors.primary} />
                   </View>
-                  <AppText variant="sectionTitle" style={styles.featuredTitle}>
-                    {selectedLeague}
-                  </AppText>
-                  <AppText variant="bodySmall" secondary style={styles.featuredDesc}>
-                    Explore official squads, badges, and verified club information.
-                  </AppText>
                 </View>
 
-                {/* Popular Leagues Selection */}
-                <SectionHeader title="Popular Leagues" style={styles.sectionHeader} />
+                {/* Popular Leagues Selector */}
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.leaguesScroll}>
-                  {API_CONFIG.POPULAR_LEAGUES.map((league) => (
-                    <TouchableOpacity
-                      key={league.id}
-                      activeOpacity={0.7}
-                      onPress={() => setSelectedLeague(league.name)}
-                      style={[
-                        styles.leaguePill,
-                        {
-                          backgroundColor:
-                            selectedLeague === league.name
-                              ? colors.primary
-                              : colors.surface,
-                          borderColor:
-                            selectedLeague === league.name
-                              ? colors.primary
-                              : colors.border,
-                          borderRadius: radii.chip,
-                        },
-                      ]}>
-                      <AppText
-                        variant="caption"
-                        style={{
-                          color:
-                            selectedLeague === league.name
+                  {API_CONFIG.POPULAR_LEAGUES.map((league) => {
+                    const active = selectedLeague === league.name;
+                    return (
+                      <TouchableOpacity
+                        key={league.id}
+                        activeOpacity={0.78}
+                        onPress={() => {
+                          setSelectedLeague(league.name);
+                          setSelectedCategory(league.sport);
+                        }}
+                        style={[
+                          styles.leaguePill,
+                          {
+                            backgroundColor: active ? colors.primary : colors.card,
+                            borderColor: active ? colors.primary : colors.border,
+                            borderRadius: radii.chip,
+                          },
+                        ]}>
+                        <AppText
+                          variant="caption"
+                          style={{
+                            color: active
                               ? colors.primaryTextOnAccent
-                              : colors.textPrimary,
-                          fontWeight: selectedLeague === league.name ? '700' : '500',
-                        }}>
-                        {league.name}
-                      </AppText>
-                    </TouchableOpacity>
-                  ))}
+                              : colors.textSecondary,
+                            fontWeight: active ? '700' : '500',
+                          }}>
+                          {league.name}
+                        </AppText>
+                      </TouchableOpacity>
+                    );
+                  })}
                 </ScrollView>
 
                 <SectionHeader
-                  title="Clubs & Teams"
-                  actionText={`${displayedTeams.length} teams`}
+                  title="Clubs"
+                  actionText={
+                    displayedTeams.length > 0 ? `${displayedTeams.length} teams` : undefined
+                  }
                   style={styles.sectionHeader}
                 />
               </>
@@ -362,12 +426,12 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         ListEmptyComponent={
           isLoadingTeams || isSearching ? (
             <LoadingSkeleton count={5} />
-          ) : isTeamsError || isSearchError ? (
+          ) : (isTeamsError || isSearchError) && !isUsingCache ? (
             <ErrorState
               title="Unable to load sports data"
               message={
                 isOnline
-                  ? "We couldn't connect to TheSportsDB. Please retry or check back shortly."
+                  ? "We couldn't connect to TheSportsDB right now. Please retry shortly."
                   : 'You are currently offline and no saved data was found for this league.'
               }
               onRetry={handleRefresh}
@@ -378,8 +442,8 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
               title={searchQuery ? 'No teams found' : 'No teams available'}
               description={
                 searchQuery
-                  ? `We could not find any team matching "${searchQuery}". Try searching another name.`
-                  : 'No teams returned for this category. Please select another league above.'
+                  ? `No clubs matched "${searchQuery.trim()}". Try another team name.`
+                  : 'No teams returned for this league. Select another league above.'
               }
               actionText={searchQuery ? 'Clear Search' : undefined}
               onAction={() => setSearchQuery('')}
@@ -396,89 +460,89 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 10,
   },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  greetingContainer: {
+    flex: 1,
+    paddingRight: 12,
   },
-  brandIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  appTitle: {
-    letterSpacing: 2,
+  brandEyebrow: {
+    letterSpacing: 1.8,
     fontWeight: '700',
     fontSize: 11,
+    marginBottom: 2,
+  },
+  avatarTouch: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   listContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 24,
+    paddingHorizontal: 20,
+    paddingBottom: 112,
   },
   headerComponent: {
-    paddingTop: 16,
+    paddingTop: 8,
   },
   searchBar: {
     marginBottom: 16,
   },
   searchNotice: {
-    marginBottom: 12,
-    paddingHorizontal: 4,
+    marginBottom: 14,
   },
   chipsScroll: {
-    paddingBottom: 14,
-  },
-  featuredCard: {
-    padding: 18,
-    borderWidth: 1,
-    marginBottom: 16,
-  },
-  featuredBadgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  liveTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginRight: 6,
-  },
-  featuredTagText: {
-    fontWeight: '700',
-  },
-  featuredTitle: {
-    marginBottom: 6,
-  },
-  featuredDesc: {
-    lineHeight: 18,
-  },
-  sectionHeader: {
-    paddingHorizontal: 0,
-    paddingVertical: 8,
-  },
-  leaguesScroll: {
     paddingBottom: 16,
   },
+  heroCard: {
+    height: 148,
+    borderWidth: 1,
+    overflow: 'hidden',
+    marginBottom: 14,
+    position: 'relative',
+  },
+  heroImage: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+  },
+  heroOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(16, 20, 24, 0.56)',
+    padding: 18,
+    justifyContent: 'space-between',
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  sportPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 9999,
+  },
+  leaguesScroll: {
+    paddingBottom: 14,
+  },
   leaguePill: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderWidth: 1.5,
+    paddingVertical: 9,
+    paddingHorizontal: 15,
+    borderWidth: 1,
     marginRight: 8,
+    minHeight: 38,
+    justifyContent: 'center',
+  },
+  sectionHeader: {
+    marginBottom: 4,
   },
 });

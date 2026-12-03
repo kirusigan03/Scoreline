@@ -19,7 +19,7 @@ import { toggleFavourite } from '../favouritesSlice';
 import { Team } from '../../sports/types';
 
 export const FavouritesScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
-  const { colors, radii } = useTheme();
+  const { colors } = useTheme();
   const dispatch = useAppDispatch();
 
   const isOnline = useAppSelector((state) => state.offline.isOnline);
@@ -33,6 +33,7 @@ export const FavouritesScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     navigation.navigate('TeamDetails', {
       teamId: team.idTeam,
       teamName: team.strTeam,
+      initialTeam: team,
     });
   };
 
@@ -42,18 +43,17 @@ export const FavouritesScreen: React.FC<{ navigation: any }> = ({ navigation }) 
 
   const countText =
     favourites.length === 1
-      ? '1 team saved'
-      : `${favourites.length} teams saved`;
+      ? '1 club saved offline'
+      : `${favourites.length} clubs saved offline`;
 
   return (
-    <ScreenContainer withTopInset={false}>
-      {!isOnline && <OfflineBanner />}
-
-      {/* Screen Header */}
+    <ScreenContainer withTopInset={true}>
       <AppHeader
-        title="Your Favourites"
+        title="Saved Clubs"
         subtitle={favourites.length > 0 ? countText : undefined}
       />
+
+      {!isOnline && <OfflineBanner />}
 
       <FlatList
         data={favourites}
@@ -73,18 +73,10 @@ export const FavouritesScreen: React.FC<{ navigation: any }> = ({ navigation }) 
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           favourites.length > 0 ? (
-            <View
-              style={[
-                styles.offlineNotice,
-                {
-                  backgroundColor: colors.surface,
-                  borderColor: colors.border,
-                  borderRadius: radii.card,
-                },
-              ]}>
-              <Feather name="check-circle" size={16} color={colors.primary} style={styles.noticeIcon} />
+            <View style={styles.offlineHintRow}>
+              <Feather name="check-circle" size={14} color={colors.primary} style={styles.noticeIcon} />
               <AppText variant="caption" secondary style={styles.noticeText}>
-                All saved favourites are stored offline and accessible without an internet connection.
+                Available offline anytime, even without an active connection.
               </AppText>
             </View>
           ) : undefined
@@ -92,9 +84,9 @@ export const FavouritesScreen: React.FC<{ navigation: any }> = ({ navigation }) 
         ListEmptyComponent={
           <EmptyState
             icon="heart"
-            title="No favourites yet"
-            description="Save the teams you love and find them here. Your favourites will always stay accessible offline."
-            actionText="Explore Sports"
+            title="No saved clubs yet"
+            description="Tap the heart icon on any team to keep its details available offline."
+            actionText="Explore Clubs"
             onAction={handleExplorePress}
           />
         }
@@ -105,23 +97,21 @@ export const FavouritesScreen: React.FC<{ navigation: any }> = ({ navigation }) 
 
 const styles = StyleSheet.create({
   listContent: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 32,
+    paddingHorizontal: 20,
+    paddingTop: 4,
+    paddingBottom: 112,
   },
   emptyListContent: {
     flexGrow: 1,
     justifyContent: 'center',
   },
-  offlineNotice: {
+  offlineHintRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
-    borderWidth: 1,
     marginBottom: 16,
   },
   noticeIcon: {
-    marginRight: 10,
+    marginRight: 8,
   },
   noticeText: {
     flex: 1,

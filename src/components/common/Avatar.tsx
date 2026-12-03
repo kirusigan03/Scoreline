@@ -51,7 +51,7 @@ export const Avatar: React.FC<AvatarProps> = ({
         <AppText
           variant="label"
           style={{
-            fontSize: size * 0.38,
+            fontSize: size * 0.36,
             color: colors.primary,
             fontWeight: '700',
           }}>
@@ -67,6 +67,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
 });

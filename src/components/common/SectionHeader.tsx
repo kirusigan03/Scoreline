@@ -21,17 +21,23 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   return (
     <View style={[styles.container, style]}>
       <AppText variant="sectionTitle">{title}</AppText>
-      {actionText && onActionPress ? (
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={onActionPress}
-          accessibilityRole="button"
-          accessibilityLabel={actionText}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <AppText variant="label" style={{ color: colors.primary }}>
+      {actionText ? (
+        onActionPress ? (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={onActionPress}
+            accessibilityRole="button"
+            accessibilityLabel={actionText}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <AppText variant="label" style={{ color: colors.primary }}>
+              {actionText}
+            </AppText>
+          </TouchableOpacity>
+        ) : (
+          <AppText variant="caption" secondary>
             {actionText}
           </AppText>
-        </TouchableOpacity>
+        )
       ) : null}
     </View>
   );
@@ -42,7 +48,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
 });

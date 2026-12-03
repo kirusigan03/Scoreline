@@ -6,9 +6,11 @@ import { useAppDispatch } from '../../../app/hooks';
 import { setCredentials, setInitialized } from '../authSlice';
 import { getSecureTokens } from '../../../storage/secureStorage';
 import { getCachedUserProfile } from '../../../storage/preferencesStorage';
+import { useTheme } from '../../../theme';
 
 export const SplashScreen: React.FC = () => {
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
 
   useEffect(() => {
     const initializeAuth = async () => {
@@ -17,7 +19,6 @@ export const SplashScreen: React.FC = () => {
         const cachedUser = await getCachedUserProfile();
 
         if (tokens && tokens.accessToken && cachedUser) {
-          // Restore authenticated session from secure storage & profile cache
           dispatch(
             setCredentials({
               user: cachedUser,
@@ -35,23 +36,24 @@ export const SplashScreen: React.FC = () => {
   }, [dispatch]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.brandContainer}>
-        <View style={styles.iconCircle}>
-          <Feather name="activity" size={38} color="#101820" />
+        <View
+          style={[
+            styles.iconCircle,
+            { backgroundColor: colors.accentSurface, borderColor: colors.border },
+          ]}>
+          <Feather name="activity" size={34} color={colors.primary} />
         </View>
         <AppText variant="display" style={styles.brandText}>
-          SCORELINE
+          Scoreline
         </AppText>
-        <AppText variant="caption" style={styles.tagline}>
+        <AppText variant="bodySmall" secondary style={styles.tagline}>
           Discover. Follow. Stay Connected.
         </AppText>
       </View>
       <View style={styles.footer}>
-        <ActivityIndicator size="small" color="#C5F451" />
-        <AppText variant="caption" style={styles.loadingText}>
-          Initializing session...
-        </AppText>
+        <ActivityIndicator size="small" color={colors.primary} />
       </View>
     </View>
   );
@@ -62,41 +64,29 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
-    backgroundColor: '#101820',
+    padding: 20,
   },
   brandContainer: {
     alignItems: 'center',
   },
   iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: '#C5F451',
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: 18,
   },
   brandText: {
-    color: '#F8FAFC',
-    fontSize: 34,
-    fontWeight: '800',
-    letterSpacing: 3,
+    letterSpacing: -0.5,
   },
   tagline: {
-    color: '#AAB4C0',
-    marginTop: 8,
-    fontSize: 13,
-    letterSpacing: 1,
+    marginTop: 6,
   },
   footer: {
     position: 'absolute',
-    bottom: 48,
+    bottom: 56,
     alignItems: 'center',
-  },
-  loadingText: {
-    color: '#AAB4C0',
-    marginTop: 8,
-    fontSize: 12,
   },
 });

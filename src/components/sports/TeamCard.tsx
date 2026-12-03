@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ViewStyle,
 } from 'react-native';
-import Feather from 'react-native-vector-icons/Feather';
 import { useTheme } from '../../theme';
 import { AppText } from '../common/AppText';
 import { ImageWithFallback } from '../common/ImageWithFallback';
@@ -39,15 +38,19 @@ export const TeamCard: React.FC<TeamCardProps> = ({
   const { colors, radii } = useTheme();
 
   const badgeUrl = team.strBadge || team.strTeamBadge;
-  const subtitle = team.strLeague || team.strCountry || team.strSport || 'Sports Club';
+  const metaParts = [team.strLeague, team.strCountry].filter(Boolean);
+  const subtitle =
+    metaParts.length > 0
+      ? metaParts.join(' • ')
+      : team.strSport || 'Sports Club';
 
   return (
     <TouchableOpacity
-      activeOpacity={0.8}
+      activeOpacity={0.82}
       onPress={onPress}
       accessible={true}
       accessibilityRole="button"
-      accessibilityLabel={`${team.strTeam}, ${team.strSport || 'Sport'}, ${subtitle}`}
+      accessibilityLabel={`${team.strTeam}, ${subtitle}`}
       style={[
         styles.card,
         {
@@ -57,49 +60,28 @@ export const TeamCard: React.FC<TeamCardProps> = ({
         },
         style,
       ]}>
-      <View style={styles.badgeWrapper}>
-        <ImageWithFallback
-          uri={badgeUrl}
-          fallbackIcon="shield"
-          fallbackIconSize={28}
-          containerStyle={[
-            styles.badgeContainer,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        />
-      </View>
+      <ImageWithFallback
+        uri={badgeUrl}
+        fallbackIcon="shield"
+        fallbackIconSize={26}
+        containerStyle={[
+          styles.badgeContainer,
+          { backgroundColor: colors.background },
+        ]}
+      />
       <View style={styles.content}>
         <AppText variant="cardTitle" numberOfLines={1} style={styles.teamName}>
           {team.strTeam}
         </AppText>
-        <View style={styles.metaRow}>
-          {team.strSport ? (
-            <View style={[styles.sportTag, { backgroundColor: colors.accentSurface }]}>
-              <AppText
-                variant="caption"
-                style={{ color: colors.primary, fontWeight: '700', fontSize: 11 }}>
-                {team.strSport}
-              </AppText>
-            </View>
-          ) : null}
-          <AppText variant="bodySmall" secondary numberOfLines={1} style={styles.subtitle}>
-            {subtitle}
-          </AppText>
-        </View>
+        <AppText variant="bodySmall" secondary numberOfLines={1}>
+          {subtitle}
+        </AppText>
       </View>
-      <View style={styles.actionContainer}>
-        <FavouriteButton
-          isFavourite={isFavourite}
-          onToggle={onToggleFavourite}
-          size={18}
-        />
-        <Feather
-          name="chevron-right"
-          size={18}
-          color={colors.textMuted}
-          style={styles.chevron}
-        />
-      </View>
+      <FavouriteButton
+        isFavourite={isFavourite}
+        onToggle={onToggleFavourite}
+        size={18}
+      />
     </TouchableOpacity>
   );
 };
@@ -108,46 +90,31 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 14,
+    paddingVertical: 14,
+    paddingLeft: 14,
+    paddingRight: 14,
     borderWidth: 1,
     marginBottom: 12,
-    minHeight: 76,
-  },
-  badgeWrapper: {
-    marginRight: 14,
+    minHeight: 80,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 1,
   },
   badgeContainer: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    borderWidth: 1,
+    marginRight: 14,
+    padding: 6,
   },
   content: {
     flex: 1,
     justifyContent: 'center',
+    paddingRight: 12,
   },
   teamName: {
-    marginBottom: 4,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  sportTag: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    marginRight: 8,
-  },
-  subtitle: {
-    flex: 1,
-  },
-  actionContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: 8,
-  },
-  chevron: {
-    marginLeft: 6,
+    marginBottom: 3,
   },
 });

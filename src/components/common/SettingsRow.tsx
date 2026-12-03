@@ -33,7 +33,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
 
   return (
     <TouchableOpacity
-      activeOpacity={0.7}
+      activeOpacity={0.75}
       disabled={!isInteractive}
       onPress={onPress}
       accessible={true}
@@ -53,7 +53,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
           styles.iconContainer,
           {
             backgroundColor: destructive
-              ? colors.error + '15'
+              ? colors.error + '16'
               : colors.accentSurface,
           },
         ]}>
@@ -83,7 +83,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
       {rightElement ? (
         <View style={styles.rightElement}>{rightElement}</View>
       ) : isInteractive && showChevron ? (
-        <Feather name="chevron-right" size={20} color={colors.textSecondary} />
+        <Feather name="chevron-right" size={18} color={colors.textMuted} />
       ) : null}
     </TouchableOpacity>
   );
@@ -93,27 +93,29 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     borderWidth: 1,
     marginBottom: 10,
-    minHeight: 56,
+    minHeight: 60,
   },
   iconContainer: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
   },
   textContainer: {
     flex: 1,
+    paddingRight: 8,
   },
   subtitle: {
     marginTop: 2,
   },
   value: {
-    marginRight: 8,
+    marginLeft: 6,
   },
   rightElement: {
     marginLeft: 8,

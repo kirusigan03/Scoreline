@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
 
@@ -10,6 +11,7 @@ export interface AppHeaderProps {
   showBack?: boolean;
   onBack?: () => void;
   rightAction?: React.ReactNode;
+  withTopInset?: boolean;
   style?: ViewStyle;
 }
 
@@ -19,33 +21,45 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   showBack = false,
   onBack,
   rightAction,
+  withTopInset = false,
   style,
 }) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.header, { borderBottomColor: colors.border }, style]}>
+    <View
+      style={[
+        styles.header,
+        { paddingTop: (withTopInset ? insets.top : 0) + 12 },
+        style,
+      ]}>
       <View style={styles.leftContainer}>
         {showBack ? (
           <TouchableOpacity
-            activeOpacity={0.7}
+            activeOpacity={0.75}
             onPress={onBack}
             accessible={true}
             accessibilityRole="button"
             accessibilityLabel="Go back"
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            style={[styles.backButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            style={[
+              styles.backButton,
+              {
+                backgroundColor: colors.glassSurface,
+                borderColor: isDark ? colors.glassHighlight : colors.border,
+              },
+            ]}>
             <Feather name="arrow-left" size={20} color={colors.textPrimary} />
           </TouchableOpacity>
         ) : null}
         <View style={styles.titleContainer}>
           {title ? (
-            <AppText variant="sectionTitle" numberOfLines={1}>
+            <AppText variant="screenTitle" numberOfLines={1}>
               {title}
             </AppText>
           ) : null}
           {subtitle ? (
-            <AppText variant="caption" secondary numberOfLines={1}>
+            <AppText variant="bodySmall" secondary numberOfLines={1} style={styles.subtitle}>
               {subtitle}
             </AppText>
           ) : null}
@@ -61,9 +75,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    minHeight: 56,
+    paddingHorizontal: 20,
+    paddingBottom: 12,
+    minHeight: 60,
   },
   leftContainer: {
     flexDirection: 'row',
@@ -71,16 +85,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: 14,
     borderWidth: 1,
   },
   titleContainer: {
     flex: 1,
+  },
+  subtitle: {
+    marginTop: 2,
   },
   rightContainer: {
     marginLeft: 12,

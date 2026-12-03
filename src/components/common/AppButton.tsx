@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   TouchableOpacity,
   ActivityIndicator,
@@ -7,6 +7,7 @@ import {
   ViewStyle,
   TextStyle,
   TouchableOpacityProps,
+  Animated,
 } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
@@ -35,13 +36,16 @@ export const AppButton: React.FC<AppButtonProps> = ({
   style,
   textStyle,
   size = 'normal',
+  onPressIn,
+  onPressOut,
   ...props
 }) => {
   const { colors, radii, spacing } = useTheme();
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const isSmall = size === 'small';
-  const minHeight = isSmall ? 40 : 52;
-  const paddingHorizontal = isSmall ? spacing.base : spacing.xl;
+  const minHeight = isSmall ? 48 : 55;
+  const paddingHorizontal = isSmall ? spacing.lg : spacing.xl;
 
   let backgroundColor: string = colors.primary;
   let textColor: string = colors.primaryTextOnAccent;
@@ -53,14 +57,14 @@ export const AppButton: React.FC<AppButtonProps> = ({
       textColor = colors.primaryTextOnAccent;
       break;
     case 'secondary':
-      backgroundColor = colors.card;
+      backgroundColor = colors.surface;
       textColor = colors.textPrimary;
       borderColor = colors.border;
       break;
     case 'outline':
-      backgroundColor = 'transparent';
+      backgroundColor = colors.accentSurface;
       textColor = colors.primary;
-      borderColor = colors.primary;
+      borderColor = colors.border;
       break;
     case 'ghost':
       backgroundColor = 'transparent';
@@ -74,42 +78,63 @@ export const AppButton: React.FC<AppButtonProps> = ({
 
   const isDisabled = disabled || loading;
 
+  const handlePressIn = (e: any) => {
+    Animated.timing(scaleAnim, {
+      toValue: 0.975,
+      duration: 150,
+      useNativeDriver: true,
+    }).start();
+    onPressIn?.(e);
+  };
+
+  const handlePressOut = (e: any) => {
+    Animated.timing(scaleAnim, {
+      toValue: 1,
+      duration: 180,
+      useNativeDriver: true,
+    }).start();
+    onPressOut?.(e);
+  };
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.8}
-      disabled={isDisabled}
-      accessible={true}
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityState={{ disabled: isDisabled, busy: loading }}
-      style={[
-        styles.button,
-        {
-          minHeight,
-          paddingHorizontal,
-          backgroundColor,
-          borderRadius: radii.button,
-          borderColor,
-          borderWidth: borderColor ? 1.5 : 0,
-          opacity: isDisabled ? 0.5 : 1,
-        },
-        style,
-      ]}
-      {...props}>
-      {loading ? (
-        <ActivityIndicator size="small" color={textColor} />
-      ) : (
-        <View style={styles.content}>
-          {leftIcon && <View style={styles.leftIconContainer}>{leftIcon}</View>}
-          <AppText
-            variant={isSmall ? 'bodyBold' : 'button'}
-            style={[{ color: textColor }, textStyle]}>
-            {title}
-          </AppText>
-          {rightIcon && <View style={styles.rightIconContainer}>{rightIcon}</View>}
-        </View>
-      )}
-    </TouchableOpacity>
+    <Animated.View style={[{ transform: [{ scale: scaleAnim }] }, style]}>
+      <TouchableOpacity
+        activeOpacity={0.86}
+        disabled={isDisabled}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        accessible={true}
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        accessibilityState={{ disabled: isDisabled, busy: loading }}
+        style={[
+          styles.button,
+          {
+            minHeight,
+            paddingHorizontal,
+            backgroundColor,
+            borderRadius: radii.button,
+            borderColor,
+            borderWidth: borderColor ? 1 : 0,
+            opacity: isDisabled ? 0.52 : 1,
+          },
+        ]}
+        {...props}>
+        {loading ? (
+          <ActivityIndicator size="small" color={textColor} />
+        ) : (
+          <View style={styles.content}>
+            {leftIcon ? <View style={styles.leftIconContainer}>{leftIcon}</View> : null}
+            <AppText
+              variant={isSmall ? 'bodyBold' : 'button'}
+              style={[{ color: textColor }, textStyle]}>
+              {title}
+            </AppText>
+            {rightIcon ? <View style={styles.rightIconContainer}>{rightIcon}</View> : null}
+          </View>
+        )}
+      </TouchableOpacity>
+    </Animated.View>
   );
 };
 
@@ -118,7 +143,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 80,
+    minWidth: 88,
   },
   content: {
     flexDirection: 'row',

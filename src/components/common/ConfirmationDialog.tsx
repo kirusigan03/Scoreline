@@ -33,7 +33,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   onCancel,
   icon = 'alert-triangle',
 }) => {
-  const { colors, radii, spacing } = useTheme();
+  const { colors, radii, spacing, isDark } = useTheme();
 
   return (
     <Modal
@@ -50,8 +50,8 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
           style={[
             styles.dialog,
             {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
+              backgroundColor: colors.surface,
+              borderColor: isDark ? colors.glassHighlight : colors.border,
               borderRadius: radii.modal,
               padding: spacing.xl,
             },
@@ -61,7 +61,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
               styles.iconWrapper,
               {
                 backgroundColor: isDestructive
-                  ? colors.error + '20'
+                  ? colors.error + '18'
                   : colors.accentSurface,
               },
             ]}>
@@ -104,18 +104,23 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: 20,
   },
   dialog: {
     width: '100%',
     maxWidth: 360,
     alignItems: 'center',
-    borderWidth: 1.5,
+    borderWidth: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.18,
+    shadowRadius: 24,
+    elevation: 10,
   },
   iconWrapper: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -125,6 +130,7 @@ const styles = StyleSheet.create({
   },
   message: {
     marginBottom: 24,
+    lineHeight: 22,
   },
   actions: {
     flexDirection: 'row',

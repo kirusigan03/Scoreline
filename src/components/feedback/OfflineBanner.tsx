@@ -12,10 +12,10 @@ export interface OfflineBannerProps {
 
 export const OfflineBanner: React.FC<OfflineBannerProps> = ({
   visible = true,
-  message = "You're offline — showing saved data.",
+  message = "Offline mode — showing saved data",
   style,
 }) => {
-  const { colors } = useTheme();
+  const { colors, radii } = useTheme();
 
   if (!visible) return null;
 
@@ -27,14 +27,16 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
       style={[
         styles.banner,
         {
-          backgroundColor: colors.warning,
+          backgroundColor: colors.warning + '18',
+          borderColor: colors.warning + '40',
+          borderRadius: radii.chip,
         },
         style,
       ]}>
-      <Feather name="wifi-off" size={16} color="#101820" style={styles.icon} />
+      <Feather name="wifi-off" size={14} color={colors.warning} style={styles.icon} />
       <AppText
         variant="caption"
-        style={styles.text}>
+        style={[styles.text, { color: colors.warning }]}>
         {message}
       </AppText>
     </View>
@@ -46,15 +48,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
+    alignSelf: 'center',
+    paddingVertical: 7,
     paddingHorizontal: 16,
-    width: '100%',
+    marginTop: 8,
+    marginHorizontal: 20,
+    borderWidth: 1,
   },
   icon: {
     marginRight: 8,
   },
   text: {
-    color: '#101820',
-    fontWeight: '700',
+    fontWeight: '600',
   },
 });

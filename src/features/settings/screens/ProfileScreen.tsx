@@ -37,13 +37,9 @@ export const ProfileScreen: React.FC = () => {
 
   const handleConfirmLogout = async () => {
     setShowLogoutDialog(false);
-    // 1. Remove secure tokens from Keychain
     await clearSecureTokens();
-    // 2. Clear non-sensitive profile from storage
     await clearCachedUserProfile();
-    // 3. Clear in-memory user-specific favourites
     dispatch(clearUserFavourites());
-    // 4. Reset Redux auth state (RootNavigator automatically redirects to Auth stack)
     dispatch(logout());
   };
 
@@ -56,48 +52,46 @@ export const ProfileScreen: React.FC = () => {
     ? new Date(lastRefreshTimestamp).toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit',
       })
-    : 'Not yet refreshed';
+    : 'Not synced';
 
   return (
-    <ScreenContainer withTopInset={false}>
-      {!isOnline && <OfflineBanner />}
+    <ScreenContainer withTopInset={true}>
+      <AppHeader title="Profile" />
 
-      <AppHeader title="Profile & Settings" />
+      {!isOnline && <OfflineBanner />}
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}>
-        {/* User Profile Card */}
+        {/* Marble User Profile Card */}
         <View
           style={[
             styles.profileCard,
             {
               backgroundColor: colors.card,
               borderColor: colors.border,
-              borderRadius: radii.card,
+              borderRadius: radii.modal,
             },
           ]}>
-          <Avatar name={fullName} size={72} uri={user?.image} style={styles.avatar} />
+          <Avatar name={fullName} size={74} uri={user?.image} style={styles.avatar} />
           <AppText variant="sectionTitle" center style={styles.name}>
             {fullName}
           </AppText>
-          <AppText variant="bodySmall" secondary center style={styles.username}>
+          <AppText variant="bodySmall" secondary center>
             @{user?.username || 'user'}
           </AppText>
           {user?.email ? (
             <View style={styles.emailRow}>
-              <Feather name="mail" size={14} color={colors.textSecondary} style={styles.emailIcon} />
+              <Feather name="mail" size={13} color={colors.textSecondary} style={styles.emailIcon} />
               <AppText variant="caption" secondary>
                 {user.email}
               </AppText>
             </View>
           ) : null}
 
-          <View style={styles.statsDivider} />
+          <View style={[styles.statsDivider, { backgroundColor: colors.border }]} />
 
-          {/* Quick Stats */}
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <AppText variant="sectionTitle" style={{ color: colors.primary }}>
@@ -121,77 +115,60 @@ export const ProfileScreen: React.FC = () => {
                 </AppText>
               </View>
               <AppText variant="caption" secondary>
-                Network State
+                Network
               </AppText>
             </View>
           </View>
         </View>
 
-        {/* Section: Appearance (Light / Dark Mode Bonus) */}
-        <AppText variant="sectionTitle" style={styles.sectionTitle}>
-          Appearance
+        {/* Appearance */}
+        <AppText variant="label" secondary style={styles.sectionLabel}>
+          APPEARANCE
         </AppText>
         <View
           style={[
-            styles.settingCard,
+            styles.themeCard,
             {
               backgroundColor: colors.card,
               borderColor: colors.border,
               borderRadius: radii.card,
             },
           ]}>
-          <View style={styles.settingRowContent}>
-            <View
-              style={[
-                styles.iconBox,
-                { backgroundColor: colors.accentSurface },
-              ]}>
-              <Feather
-                name={isDark ? 'moon' : 'sun'}
-                size={20}
-                color={colors.primary}
-              />
-            </View>
-            <View style={styles.settingDetails}>
-              <AppText variant="cardTitle">App Theme</AppText>
-              <AppText variant="caption" secondary>
-                {isDark ? 'Dark Theme (Scoreline Original)' : 'Light Theme'}
-              </AppText>
-            </View>
-            <ThemeToggle />
+          <View style={styles.themeText}>
+            <AppText variant="cardTitle">Theme</AppText>
+            <AppText variant="caption" secondary>
+              {isDark ? 'Dark mode active' : 'Light mode active'}
+            </AppText>
           </View>
+          <ThemeToggle />
         </View>
 
-        {/* Section: Data & Connectivity */}
-        <AppText variant="sectionTitle" style={styles.sectionTitle}>
-          Connectivity & Data
+        {/* Connectivity & Data */}
+        <AppText variant="label" secondary style={styles.sectionLabel}>
+          CONNECTIVITY & DATA
         </AppText>
         <SettingsRow
           icon={isOnline ? 'wifi' : 'wifi-off'}
-          title="Connection Mode"
-          subtitle={
-            isOnline
-              ? 'Real-time updates enabled'
-              : 'Offline-first: displaying cached data'
-          }
+          title="Connection State"
+          subtitle={isOnline ? 'Live updates enabled' : 'Using cached data offline'}
           value={isOnline ? 'Online' : 'Offline'}
           showChevron={false}
         />
         <SettingsRow
           icon="clock"
           title="Last Synchronized"
-          subtitle="Timestamp of most recent API refresh"
+          subtitle="Most recent API refresh"
           value={lastRefreshFormatted}
           showChevron={false}
         />
 
-        {/* Section: App Information */}
-        <AppText variant="sectionTitle" style={styles.sectionTitle}>
-          About Application
+        {/* Application Info */}
+        <AppText variant="label" secondary style={styles.sectionLabel}>
+          ABOUT
         </AppText>
         <SettingsRow
           icon="shield"
-          title="Scoreline Mobile"
+          title="Scoreline"
           subtitle="Discover. Follow. Stay Connected."
           value="v1.0.0"
           showChevron={false}
@@ -199,23 +176,23 @@ export const ProfileScreen: React.FC = () => {
         <SettingsRow
           icon="book-open"
           title="Module IN3210"
-          subtitle="Assignment 2 – Build Your Own Discovery App"
-          value="Index: 234109F"
+          subtitle="Assignment 2 • Discovery App"
+          value="234109F"
           showChevron={false}
         />
         <SettingsRow
           icon="database"
-          title="Sports Data Provider"
-          subtitle="TheSportsDB Public API (Free Tier)"
+          title="Sports Data"
+          subtitle="TheSportsDB API"
           showChevron={false}
         />
 
-        {/* Logout Action */}
+        {/* Sign Out */}
         <View style={styles.logoutWrapper}>
           <SettingsRow
             icon="log-out"
             title="Sign Out"
-            subtitle="Clears active session & secure tokens"
+            subtitle="Clears active session tokens"
             destructive
             onPress={() => setShowLogoutDialog(true)}
             showChevron={false}
@@ -223,12 +200,11 @@ export const ProfileScreen: React.FC = () => {
         </View>
       </ScrollView>
 
-      {/* Logout Confirmation Dialog */}
       <ConfirmationDialog
         visible={showLogoutDialog}
         icon="log-out"
         title="Sign Out"
-        message="Are you sure you want to sign out of Scoreline? Your saved favourites will remain securely stored for your next login."
+        message="Sign out of Scoreline? Your saved clubs will remain stored for your next login."
         confirmText="Sign Out"
         cancelText="Cancel"
         isDestructive
@@ -241,8 +217,9 @@ export const ProfileScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 112,
   },
   profileCard: {
     padding: 24,
@@ -256,13 +233,10 @@ const styles = StyleSheet.create({
   name: {
     marginBottom: 4,
   },
-  username: {
-    marginBottom: 8,
-  },
   emailRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    marginTop: 8,
   },
   emailIcon: {
     marginRight: 6,
@@ -270,8 +244,7 @@ const styles = StyleSheet.create({
   statsDivider: {
     height: 1,
     width: '100%',
-    backgroundColor: '#34414D20',
-    marginVertical: 14,
+    marginVertical: 18,
   },
   statsRow: {
     flexDirection: 'row',
@@ -284,7 +257,7 @@ const styles = StyleSheet.create({
   },
   statDividerVertical: {
     width: 1,
-    height: 36,
+    height: 34,
   },
   statusDotRow: {
     flexDirection: 'row',
@@ -297,31 +270,27 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     marginRight: 6,
   },
-  sectionTitle: {
-    marginBottom: 12,
+  sectionLabel: {
+    letterSpacing: 1,
+    fontSize: 11,
+    marginBottom: 10,
     marginLeft: 4,
+    marginTop: 6,
   },
-  settingCard: {
-    padding: 14,
-    borderWidth: 1,
-    marginBottom: 12,
-  },
-  settingRowContent: {
+  themeCard: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    marginBottom: 18,
   },
-  iconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  settingDetails: {
+  themeText: {
     flex: 1,
+    paddingRight: 12,
   },
   logoutWrapper: {
-    marginTop: 16,
+    marginTop: 10,
   },
 });

@@ -12,23 +12,23 @@ export interface SkeletonBoxProps {
 export const SkeletonBox: React.FC<SkeletonBoxProps> = ({
   width = '100%',
   height = 20,
-  borderRadius = 8,
+  borderRadius = 10,
   style,
 }) => {
   const { colors } = useTheme();
-  const opacityAnim = useRef(new Animated.Value(0.3)).current;
+  const opacityAnim = useRef(new Animated.Value(0.35)).current;
 
   useEffect(() => {
     const pulse = Animated.loop(
       Animated.sequence([
         Animated.timing(opacityAnim, {
-          toValue: 0.8,
-          duration: 800,
+          toValue: 0.75,
+          duration: 750,
           useNativeDriver: true,
         }),
         Animated.timing(opacityAnim, {
-          toValue: 0.3,
-          duration: 800,
+          toValue: 0.35,
+          duration: 750,
           useNativeDriver: true,
         }),
       ])
@@ -46,7 +46,7 @@ export const SkeletonBox: React.FC<SkeletonBoxProps> = ({
           width: width as any,
           height,
           borderRadius,
-          backgroundColor: colors.skeletonHighlight,
+          backgroundColor: colors.skeletonBackground,
           opacity: opacityAnim,
         },
         style,
@@ -69,13 +69,12 @@ export const TeamCardSkeleton: React.FC<{ style?: ViewStyle }> = ({ style }) => 
         },
         style,
       ]}>
-      <SkeletonBox width={56} height={56} borderRadius={28} />
+      <SkeletonBox width={52} height={52} borderRadius={26} />
       <View style={styles.teamCardDetails}>
-        <SkeletonBox width="60%" height={18} style={styles.spacingBottom} />
-        <SkeletonBox width="40%" height={14} style={styles.spacingBottom} />
-        <SkeletonBox width="30%" height={12} />
+        <SkeletonBox width="58%" height={16} borderRadius={8} style={styles.spacingBottom} />
+        <SkeletonBox width="38%" height={13} borderRadius={6} />
       </View>
-      <SkeletonBox width={36} height={36} borderRadius={18} />
+      <SkeletonBox width={44} height={44} borderRadius={22} />
     </View>
   );
 };
@@ -95,19 +94,20 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   list: {
-    paddingHorizontal: 16,
     paddingTop: 8,
   },
   teamCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    padding: 14,
     borderWidth: 1,
     marginBottom: 12,
+    minHeight: 80,
   },
   teamCardDetails: {
     flex: 1,
-    marginLeft: 16,
+    marginLeft: 14,
+    marginRight: 12,
   },
   spacingBottom: {
     marginBottom: 8,

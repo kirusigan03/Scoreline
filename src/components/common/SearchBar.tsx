@@ -24,16 +24,16 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   onClear,
   style,
 }) => {
-  const { colors, radii, typography } = useTheme();
+  const { colors, radii, typography, isDark } = useTheme();
 
   return (
     <View
       style={[
         styles.container,
         {
-          backgroundColor: colors.inputBackground,
-          borderColor: colors.border,
-          borderRadius: radii.input,
+          backgroundColor: colors.glassSurface,
+          borderColor: isDark ? colors.glassHighlight : colors.border,
+          borderRadius: radii.full,
         },
         style,
       ]}>
@@ -59,13 +59,12 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           activeOpacity={0.7}
           onPress={() => {
             onChangeText('');
-            onClear && onClear();
+            onClear?.();
           }}
           accessibilityRole="button"
           accessibilityLabel="Clear search"
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          style={styles.clearButton}>
-          <Feather name="x" size={16} color={colors.textSecondary} />
+          style={[styles.clearButton, { backgroundColor: colors.accentSurface }]}>
+          <Feather name="x" size={15} color={colors.textPrimary} />
         </TouchableOpacity>
       ) : null}
     </View>
@@ -76,18 +75,28 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1.5,
-    paddingHorizontal: 12,
-    minHeight: 48,
+    borderWidth: 1,
+    paddingLeft: 18,
+    paddingRight: 8,
+    minHeight: 52,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2,
   },
   icon: {
-    marginRight: 8,
+    marginRight: 10,
   },
   input: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 12,
   },
   clearButton: {
-    padding: 4,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

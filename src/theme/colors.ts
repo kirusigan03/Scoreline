@@ -2,6 +2,9 @@ export interface ColorPalette {
   background: string;
   surface: string;
   card: string;
+  glassSurface: string;
+  glassPill: string;
+  glassHighlight: string;
   primary: string;
   primaryTextOnAccent: string;
   accentSurface: string;
@@ -20,43 +23,49 @@ export interface ColorPalette {
 }
 
 export const darkColors: ColorPalette = {
-  background: '#101820',
-  surface: '#18232D',
-  card: '#202C36',
-  primary: '#C5F451',
-  primaryTextOnAccent: '#101820',
-  accentSurface: '#243427',
-  textPrimary: '#F8FAFC',
-  textSecondary: '#AAB4C0',
-  textMuted: '#6B7A88',
-  border: '#34414D',
-  borderFocus: '#C5F451',
-  success: '#22C55E',
-  warning: '#F59E0B',
-  error: '#EF4444',
-  overlay: 'rgba(0, 0, 0, 0.7)',
-  skeletonHighlight: '#2A3845',
-  skeletonBackground: '#1A2530',
-  inputBackground: '#18232D',
+  background: '#101418',
+  surface: '#20262B',
+  card: 'rgba(32, 38, 43, 0.88)',
+  glassSurface: 'rgba(32, 38, 43, 0.84)',
+  glassPill: 'rgba(32, 38, 43, 0.94)',
+  glassHighlight: 'rgba(245, 247, 250, 0.12)',
+  primary: '#D9F4C7',
+  primaryTextOnAccent: '#101418',
+  accentSurface: 'rgba(217, 244, 199, 0.13)',
+  textPrimary: '#F5F7FA',
+  textSecondary: '#A4ADB6',
+  textMuted: '#727C86',
+  border: 'rgba(245, 247, 250, 0.08)',
+  borderFocus: '#D9F4C7',
+  success: '#4ADE80',
+  warning: '#FBBF24',
+  error: '#F87171',
+  overlay: 'rgba(0, 0, 0, 0.65)',
+  skeletonHighlight: '#2B3239',
+  skeletonBackground: '#181D22',
+  inputBackground: 'rgba(32, 38, 43, 0.94)',
 };
 
 export const lightColors: ColorPalette = {
-  background: '#F8FAFC',
+  background: '#F5F6F8',
   surface: '#FFFFFF',
-  card: '#FFFFFF',
-  primary: '#365314',
+  card: 'rgba(255, 255, 255, 0.92)',
+  glassSurface: 'rgba(255, 255, 255, 0.86)',
+  glassPill: 'rgba(255, 255, 255, 0.95)',
+  glassHighlight: 'rgba(255, 255, 255, 0.98)',
+  primary: '#182820',
   primaryTextOnAccent: '#FFFFFF',
-  accentSurface: '#E9F8D0',
-  textPrimary: '#101820',
-  textSecondary: '#64748B',
-  textMuted: '#94A3B8',
-  border: '#E2E8F0',
-  borderFocus: '#365314',
-  success: '#15803D',
+  accentSurface: 'rgba(24, 40, 32, 0.08)',
+  textPrimary: '#15191E',
+  textSecondary: '#737C87',
+  textMuted: '#9AA2AC',
+  border: 'rgba(21, 25, 30, 0.07)',
+  borderFocus: '#182820',
+  success: '#1E7A4D',
   warning: '#B45309',
-  error: '#DC2626',
-  overlay: 'rgba(0, 0, 0, 0.5)',
-  skeletonHighlight: '#F1F5F9',
-  skeletonBackground: '#E2E8F0',
-  inputBackground: '#F1F5F9',
+  error: '#C93B3B',
+  overlay: 'rgba(16, 20, 24, 0.45)',
+  skeletonHighlight: '#FFFFFF',
+  skeletonBackground: '#EAECEF',
+  inputBackground: '#FFFFFF',
 };

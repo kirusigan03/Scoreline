@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Image,
@@ -21,7 +21,7 @@ export interface ImageWithFallbackProps extends Omit<ImageProps, 'source'> {
 export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   uri,
   fallbackIcon = 'shield',
-  fallbackIconSize = 28,
+  fallbackIconSize = 26,
   containerStyle,
   style,
   ...props
@@ -29,6 +29,11 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   const { colors } = useTheme();
   const [loading, setLoading] = useState(Boolean(uri));
   const [error, setError] = useState(!uri);
+
+  useEffect(() => {
+    setError(!uri);
+    setLoading(Boolean(uri));
+  }, [uri]);
 
   const hasValidUri = Boolean(uri && uri.trim().length > 0 && !error);
 
@@ -76,9 +81,9 @@ const styles = StyleSheet.create({
   loader: {
     position: 'absolute',
     top: 0,
-    left: 0,
     right: 0,
     bottom: 0,
+    left: 0,
     justifyContent: 'center',
     alignItems: 'center',
   },
