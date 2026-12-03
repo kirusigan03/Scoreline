@@ -41,6 +41,7 @@ export const TeamDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
   const { colors, radii, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
+  const bottomScrollPadding = Math.max(insets.bottom, 10) + 98;
 
   const isOnline = useAppSelector((state) => state.offline.isOnline);
   const favourites = useAppSelector((state) => state.favourites.items);
@@ -169,7 +170,7 @@ export const TeamDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={{ paddingBottom: bottomScrollPadding }}
         refreshControl={
           <RefreshControl
             refreshing={isFetching && !isLoading}
@@ -445,9 +446,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  scrollContent: {
-    paddingBottom: 112,
   },
   heroMedia: {
     width: '100%',

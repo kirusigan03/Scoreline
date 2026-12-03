@@ -5,6 +5,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../theme';
 import {
   AppText,
@@ -20,7 +21,9 @@ import { Team } from '../../sports/types';
 
 export const FavouritesScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
+  const bottomScrollPadding = Math.max(insets.bottom, 10) + 98;
 
   const isOnline = useAppSelector((state) => state.offline.isOnline);
   const favourites = useAppSelector((state) => state.favourites.items);
@@ -68,6 +71,7 @@ export const FavouritesScreen: React.FC<{ navigation: any }> = ({ navigation }) 
         )}
         contentContainerStyle={[
           styles.listContent,
+          { paddingBottom: bottomScrollPadding },
           favourites.length === 0 && styles.emptyListContent,
         ]}
         showsVerticalScrollIndicator={false}
@@ -99,7 +103,6 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: 20,
     paddingTop: 4,
-    paddingBottom: 112,
   },
   emptyListContent: {
     flexGrow: 1,

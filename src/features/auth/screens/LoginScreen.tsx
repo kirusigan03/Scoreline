@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -14,6 +14,7 @@ import {
   AppTextInput,
   PasswordInput,
   ScreenContainer,
+  ScrollViewRef,
 } from '../../../components/common';
 import { loginSchema, LoginFormData } from '../schemas/authSchemas';
 import { useLoginMutation } from '../api/authApi';
@@ -31,6 +32,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const [login, { isLoading }] = useLoginMutation();
   const [apiError, setApiError] = useState<string | null>(null);
+  const scrollRef = useRef<ScrollViewRef | null>(null);
+
+  const ensureFormVisible = useCallback(() => {
+    setTimeout(() => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    }, 180);
+  }, []);
 
   const {
     control,
@@ -92,7 +100,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   };
 
   return (
-    <ScreenContainer scrollable keyboardAvoiding withTopInset>
+    <ScreenContainer scrollable keyboardAvoiding withTopInset scrollRef={scrollRef}>
       <View style={styles.container}>
         {/* Brand Header */}
         <View style={styles.header}>
@@ -190,6 +198,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
+                onFocus={ensureFormVisible}
                 error={errors.password?.message}
                 leftIcon={<Feather name="lock" size={18} color={colors.textSecondary} />}
               />

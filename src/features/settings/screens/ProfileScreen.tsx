@@ -5,6 +5,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../theme';
 import {
   AppText,
@@ -24,7 +25,9 @@ import { clearCachedUserProfile } from '../../../storage/preferencesStorage';
 
 export const ProfileScreen: React.FC = () => {
   const { colors, isDark, radii } = useTheme();
+  const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
+  const bottomScrollPadding = Math.max(insets.bottom, 10) + 98;
 
   const user = useAppSelector((state) => state.auth.user);
   const isOnline = useAppSelector((state) => state.offline.isOnline);
@@ -63,7 +66,7 @@ export const ProfileScreen: React.FC = () => {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomScrollPadding }]}>
         {/* Marble User Profile Card */}
         <View
           style={[
@@ -219,7 +222,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 8,
-    paddingBottom: 112,
   },
   profileCard: {
     padding: 24,

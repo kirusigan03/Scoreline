@@ -24,6 +24,8 @@ const TAB_LABELS: Record<string, string> = {
   ProfileTab: 'Profile',
 };
 
+export const FLOATING_TAB_BAR_HEIGHT = 68;
+
 const FloatingCapsuleTabBar: React.FC<BottomTabBarProps> = ({
   state,
   descriptors,
@@ -31,7 +33,7 @@ const FloatingCapsuleTabBar: React.FC<BottomTabBarProps> = ({
 }) => {
   const { colors, radii, isDark } = useTheme();
   const insets = useSafeAreaInsets();
-  const bottomOffset = Math.max(insets.bottom, 12) + 6;
+  const bottomOffset = Math.max(insets.bottom, 10) + 6;
 
   return (
     <View

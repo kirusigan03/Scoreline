@@ -8,12 +8,13 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
+import Feather from 'react-native-vector-icons/Feather';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../theme';
 import {
   AppText,
   ScreenContainer,
   SearchBar,
-  Avatar,
   OfflineBanner,
   LoadingSkeleton,
   ErrorState,
@@ -51,8 +52,10 @@ const CATEGORIES = [
 ];
 
 export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
-  const { colors, radii } = useTheme();
+  const { colors, radii, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
+  const bottomScrollPadding = Math.max(insets.bottom, 10) + 98;
 
   const user = useAppSelector((state) => state.auth.user);
   const isOnline = useAppSelector((state) => state.offline.isOnline);
@@ -240,8 +243,14 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           accessible={true}
           accessibilityRole="button"
           accessibilityLabel="Open profile"
-          style={styles.avatarTouch}>
-          <Avatar name={greetingName} size={46} uri={user?.image} />
+          style={[
+            styles.profileIconButton,
+            {
+              backgroundColor: colors.card,
+              borderColor: isDark ? colors.glassHighlight : colors.border,
+            },
+          ]}>
+          <Feather name="user" size={20} color={colors.primary} />
         </TouchableOpacity>
       </View>
 
@@ -258,7 +267,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             onToggleFavourite={() => handleToggleFavourite(item)}
           />
         )}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingBottom: bottomScrollPadding }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -474,15 +483,16 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginBottom: 2,
   },
-  avatarTouch: {
+  profileIconButton: {
     width: 48,
     height: 48,
+    borderRadius: 24,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   listContent: {
     paddingHorizontal: 20,
-    paddingBottom: 112,
   },
   headerComponent: {
     paddingTop: 8,

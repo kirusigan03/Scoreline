@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,6 +10,7 @@ import {
   AppTextInput,
   PasswordInput,
   ScreenContainer,
+  ScrollViewRef,
   AppHeader,
   ConfirmationDialog,
 } from '../../../components/common';
@@ -26,6 +27,13 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
   const [apiError, setApiError] = useState<string | null>(null);
   const [showSimulatedModal, setShowSimulatedModal] = useState(false);
   const [registeredUsername, setRegisteredUsername] = useState('');
+  const scrollRef = useRef<ScrollViewRef | null>(null);
+
+  const ensureBottomFieldsVisible = useCallback(() => {
+    setTimeout(() => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    }, 180);
+  }, []);
 
   const {
     control,
@@ -72,7 +80,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
   };
 
   return (
-    <ScreenContainer scrollable keyboardAvoiding withTopInset>
+    <ScreenContainer scrollable keyboardAvoiding withTopInset scrollRef={scrollRef}>
       <AppHeader
         showBack
         onBack={() => navigation.goBack()}
@@ -195,6 +203,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
+              onFocus={ensureBottomFieldsVisible}
               error={errors.password?.message}
               leftIcon={<Feather name="lock" size={18} color={colors.textSecondary} />}
             />
@@ -211,6 +220,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
+              onFocus={ensureBottomFieldsVisible}
               error={errors.confirmPassword?.message}
               leftIcon={<Feather name="shield" size={18} color={colors.textSecondary} />}
             />
