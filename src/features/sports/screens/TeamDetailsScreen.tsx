@@ -32,12 +32,13 @@ import { toggleFavourite } from '../../favourites/favouritesSlice';
 import {
   saveTeamDetailsCache,
   getCachedTeamDetails,
+  getSportsListCache,
 } from '../../../storage/cacheStorage';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'TeamDetails'>;
 
 export const TeamDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
-  const { teamId, teamName, initialTeam } = route.params;
+  const { teamId } = route.params;
   const { colors, radii, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
@@ -46,7 +47,7 @@ export const TeamDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
   const isOnline = useAppSelector((state) => state.offline.isOnline);
   const favourites = useAppSelector((state) => state.favourites.items);
 
-  const [cachedTeam, setCachedTeam] = useState<Team | null>(initialTeam || null);
+  const [cachedTeam, setCachedTeam] = useState<Team | null>(null);
   const [isUsingCache, setIsUsingCache] = useState(false);
 
   const {
@@ -67,10 +68,29 @@ export const TeamDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
         if (!isOnline) {
           setIsUsingCache(true);
         }
+        return;
+      }
+
+      const favMatch = favourites.find((item) => item.idTeam === teamId);
+      if (favMatch) {
+        setCachedTeam(favMatch);
+        if (!isOnline) {
+          setIsUsingCache(true);
+        }
+        return;
+      }
+
+      const listCache = await getSportsListCache();
+      const listMatch = listCache?.teams.find((item) => item.idTeam === teamId);
+      if (listMatch) {
+        setCachedTeam(listMatch);
+        if (!isOnline) {
+          setIsUsingCache(true);
+        }
       }
     };
     loadCache();
-  }, [teamId, isOnline]);
+  }, [teamId, isOnline, favourites]);
 
   useEffect(() => {
     if (onlineTeam && isOnline) {
@@ -96,7 +116,7 @@ export const TeamDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
       dispatch(
         toggleFavourite({
           idTeam: teamId,
-          strTeam: teamName || 'Sports Team',
+          strTeam: 'Sports Team',
           strSport: 'Sports',
         })
       );
@@ -214,7 +234,7 @@ export const TeamDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
             />
 
             <AppText variant="screenTitle" style={styles.teamTitle}>
-              {team?.strTeam || teamName || 'Team Details'}
+              {team?.strTeam || 'Team Details'}
             </AppText>
 
             {alternateText ? (

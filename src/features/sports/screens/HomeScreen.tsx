@@ -218,8 +218,6 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const handleTeamPress = (team: Team) => {
     navigation.navigate('TeamDetails', {
       teamId: team.idTeam,
-      teamName: team.strTeam,
-      initialTeam: team,
     });
   };
 

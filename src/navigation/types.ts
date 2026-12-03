@@ -1,5 +1,4 @@
 import { NavigatorScreenParams } from '@react-navigation/native';
-import { Team } from '../features/sports/types';
 
 export type AuthStackParamList = {
   Login: undefined;
@@ -8,12 +7,12 @@ export type AuthStackParamList = {
 
 export type HomeStackParamList = {
   Home: undefined;
-  TeamDetails: { teamId: string; teamName?: string; initialTeam?: Team };
+  TeamDetails: { teamId: string };
 };
 
 export type FavouritesStackParamList = {
   Favourites: undefined;
-  TeamDetails: { teamId: string; teamName?: string; initialTeam?: Team };
+  TeamDetails: { teamId: string };
 };
 
 export type MainTabParamList = {

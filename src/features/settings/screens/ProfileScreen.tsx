@@ -11,7 +11,6 @@ import {
   AppText,
   ScreenContainer,
   AppHeader,
-  Avatar,
   SettingsRow,
   ThemeToggle,
   ConfirmationDialog,
@@ -77,7 +76,16 @@ export const ProfileScreen: React.FC = () => {
               borderRadius: radii.modal,
             },
           ]}>
-          <Avatar name={fullName} size={74} uri={user?.image} style={styles.avatar} />
+          <View
+            style={[
+              styles.profileIconCircle,
+              {
+                backgroundColor: colors.surface,
+                borderColor: isDark ? colors.glassHighlight : colors.border,
+              },
+            ]}>
+            <Feather name="user" size={32} color={colors.primary} />
+          </View>
           <AppText variant="sectionTitle" center style={styles.name}>
             {fullName}
           </AppText>
@@ -229,7 +237,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 24,
   },
-  avatar: {
+  profileIconCircle: {
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 14,
   },
   name: {
