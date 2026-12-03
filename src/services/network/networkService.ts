@@ -5,14 +5,33 @@ import { sportsApi } from '../../features/sports/api/sportsApi';
 
 let wasPreviouslyOffline = false;
 
+const resolveIsOnline = (state: NetInfoState): boolean => {
+  return Boolean(state.isConnected && state.isInternetReachable !== false);
+};
+
 /**
  * Initializes global network listener.
  * Detects online/offline transitions, updates Redux offline state,
  * and automatically triggers RTK Query data refetch when reconnecting.
  */
 export const initNetworkListener = () => {
+  NetInfo.fetch()
+    .then((initialState) => {
+      const isConnected = resolveIsOnline(initialState);
+      wasPreviouslyOffline = !isConnected;
+      store.dispatch(
+        setNetworkStatus({
+          isOnline: isConnected,
+          isInternetReachable: initialState.isInternetReachable,
+        })
+      );
+    })
+    .catch(() => {
+      // Keep default state if initial fetch fails
+    });
+
   return NetInfo.addEventListener((state: NetInfoState) => {
-    const isConnected = Boolean(state.isConnected && state.isInternetReachable !== false);
+    const isConnected = resolveIsOnline(state);
 
     store.dispatch(
       setNetworkStatus({
@@ -23,8 +42,7 @@ export const initNetworkListener = () => {
 
     // Automatic reconnection handler
     if (wasPreviouslyOffline && isConnected) {
-      // Reconnected! Automatically trigger refetch for cached queries
-      store.dispatch(sportsApi.util.invalidateTags(['Sports', 'Teams']));
+      store.dispatch(sportsApi.util.invalidateTags(['Sports', 'Teams', 'TeamDetails']));
     }
 
     wasPreviouslyOffline = !isConnected;
@@ -36,5 +54,5 @@ export const initNetworkListener = () => {
  */
 export const checkCurrentNetworkStatus = async (): Promise<boolean> => {
   const state = await NetInfo.fetch();
-  return Boolean(state.isConnected && state.isInternetReachable !== false);
+  return resolveIsOnline(state);
 };

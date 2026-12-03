@@ -1,9 +1,9 @@
 /**
  * Centralized API configuration for Scoreline mobile app.
- * Public sports endpoints use TheSportsDB free-tier API key '3'.
+ * Public sports endpoints use TheSportsDB v1 free test API key '123'.
  */
 export const API_CONFIG = {
-  THE_SPORTS_DB_BASE_URL: 'https://www.thesportsdb.com/api/v1/json/3',
+  THE_SPORTS_DB_BASE_URL: 'https://www.thesportsdb.com/api/v1/json/123',
   DUMMY_JSON_BASE_URL: 'https://dummyjson.com',
   REQUEST_TIMEOUT_MS: 15000,
   DEFAULT_LEAGUE: 'English Premier League',
