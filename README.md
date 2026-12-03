@@ -6,41 +6,29 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Redux Toolkit](https://img.shields.io/badge/Redux%20Toolkit-2.15.0-764ABC?style=flat-square&logo=redux&logoColor=white)](https://redux-toolkit.js.org/)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-182820?style=flat-square)](https://github.com/kirusigan03/Scoreline)
-[![Tests](https://img.shields.io/badge/Jest-19%2F19%20Passing-1E7A4D?style=flat-square&logo=jest&logoColor=white)](#13-testing--verified-results)
+[![Tests](https://img.shields.io/badge/Jest-19%2F19%20Passing-1E7A4D?style=flat-square&logo=jest&logoColor=white)](#13-testing-instructions--verified-results)
 
-**Download Standalone Android APK (v1.0.0):**
-**[Download Scoreline-v1.0.0.apk](https://github.com/kirusigan03/Scoreline/releases/download/v1.0.0/Scoreline-v1.0.0.apk)** · **[View GitHub Release](https://github.com/kirusigan03/Scoreline/releases/tag/v1.0.0)**
+**Download Standalone Android APK (v1.0.1):**
+**[Download Scoreline-v1.0.1.apk](https://github.com/kirusigan03/Scoreline/releases/download/v1.0.1/Scoreline-v1.0.1.apk)** · **[View GitHub Release](https://github.com/kirusigan03/Scoreline/releases/tag/v1.0.1)**
 
 ---
 
 ## 1. Project Overview
 
-**Scoreline** is an offline-first React Native CLI mobile application built in TypeScript for **IN3210 Mobile Applications Development (Assignment 2 – Build Your Own Discovery App)**.
+**Scoreline** is an offline-first sports discovery mobile application built with **React Native CLI** and **TypeScript**. Scoreline is a university mobile application development project.
 
-It allows users to authenticate securely via DummyJSON, browse sports categories and leagues powered by TheSportsDB, search clubs globally, inspect rich team and stadium profiles, manage user-scoped favourites, and switch persistently between Light and Dark themes — while keeping the last loaded teams, club details, and favourites fully accessible without an active internet connection.
-
-### Assignment Metadata
-
-| Field | Details |
-| :--- | :--- |
-| **Module** | IN3210 Mobile Applications Development |
-| **Assignment** | Assignment 2 – Build Your Own Discovery App |
-| **Student Index** | `234109F` |
-| **Domain** | Sports |
-| **Mandatory Twist** | Offline-First Persistence & Auto Reconnection |
-| **Bonus Feature** | Persistent Light / Dark Mode |
+Users can authenticate securely, explore sports categories and major leagues powered by **TheSportsDB**, search clubs across sports, inspect club and venue profiles, save user-scoped favourites, and toggle persistently between Light and Dark themes — while keeping the last loaded teams, club details, and favourites accessible without an internet connection.
 
 ---
 
 ## 2. Main Features
 
-- **Authentication & Hardware Token Storage**: Login and simulated registration against DummyJSON with Zod schema validation, React Hook Form, and hardware-backed token storage via `react-native-keychain`.
-- **Sports Discovery**: Browse Soccer, Basketball, Motorsport, American Football, and Ice Hockey categories, switch across popular leagues, inspect real sports photography banners, and search teams with debounced queries.
-- **Detailed Club Profiles**: Independent `lookupteam.php` lookup displaying hero banners, team badges, competition, venue location, founding year, club history, and external website linking.
-- **Offline-First Caching & Auto Reconnect**: Persists the last successfully loaded team list and viewed club profiles in `AsyncStorage`, detects network state via `NetInfo`, displays offline indicators, and automatically invalidates RTK Query tags to refresh data with a floating toast when connectivity returns.
-- **User-Scoped Favourites**: Isolated per username (`@scoreline_user_favourites_v1_{username}`), persisted locally, and accessible offline anytime.
-- **Persistent Light & Dark Mode**: Animated segmented pill toggle saving theme preference across app restarts.
-- **Crystal Glass & Marble UI**: Translucent marble cards, floating capsule bottom navigation, circular glass icon controls, and 48 dp+ touch targets optimized for Android physical hardware.
+- **Authentication & Secure Token Storage**: Zod-validated Sign In and Registration powered by React Hook Form and DummyJSON, with `accessToken` and `refreshToken` stored in platform hardware Keychain / Keystore via `react-native-keychain`.
+- **Sports Discovery**: Filter across Soccer, Basketball, Motorsport, American Football, and Ice Hockey categories, switch popular leagues, view real category imagery (`strSportThumb`), and search clubs globally with debounced queries.
+- **Club Details**: Navigates using `{ teamId }` only and fetches independent team details (`lookupteam.php`), displaying banners, club badges, competition, home venue location, founding year, club history, and external website links.
+- **Offline-First Caching & Auto Reconnection**: Persists the last loaded sports list and viewed club profiles in `AsyncStorage`, listens for real-time connectivity transitions via `NetInfo`, shows an offline banner with cache timestamps, and automatically refreshes RTK Query caches on reconnection.
+- **Persistent User-Scoped Favourites**: Isolated per authenticated username (`@scoreline_user_favourites_v1_{username}`), editable online or offline, and preserved across app restarts.
+- **Crystal Glass & Marble UI + Light / Dark Mode**: Translucent marble cards, floating capsule bottom navigation, circular Feather icon controls, and persistent Light / Dark theme switching.
 
 ---
 
@@ -48,153 +36,174 @@ It allows users to authenticate securely via DummyJSON, browse sports categories
 
 Captured directly from a physical **Samsung Galaxy M04 (Android 14)** running the standalone release build:
 
-| Sign In | Sports Discovery (Home) | Club Details | Saved Clubs | Profile & Theme |
-| :---: | :---: | :---: | :---: | :---: |
-| ![Login Screen](docs/screenshots/login.png) | ![Home Screen](docs/screenshots/home.png) | ![Team Details Screen](docs/screenshots/team-details.png) | ![Favourites Screen](docs/screenshots/favourites.png) | ![Profile Screen](docs/screenshots/profile.png) |
+| Sign In | Home (Discover) | Offline Mode |
+| :---: | :---: | :---: |
+| ![Login Screen](docs/screenshots/login.png) | ![Home Screen](docs/screenshots/home.png) | ![Offline Mode Screen](docs/screenshots/offline.png) |
+
+| Club Details | Saved Clubs (Favourites) | Profile & Theme |
+| :---: | :---: | :---: |
+| ![Team Details Screen](docs/screenshots/team-details.png) | ![Favourites Screen](docs/screenshots/favourites.png) | ![Profile Screen](docs/screenshots/profile.png) |
 
 ---
 
 ## 4. Technology Stack
 
-| Technology | Version | Role |
+| Technology | Version | Purpose |
 | :--- | :--- | :--- |
-| **React Native CLI** | `0.88.1` | Native Android/iOS runtime (`New Architecture` + Hermes) |
-| **React** | `19.3.0` | UI component framework |
-| **TypeScript** | `6.0.3` | Strict static typing |
-| **React Navigation** | `^7.x` | Native Stack & Custom Floating Capsule Bottom Tab Navigators |
-| **Redux Toolkit & RTK Query** | `^2.15.0` | Centralized state, normalized API caching, tag invalidation |
-| **React Hook Form & Zod** | `^7.92.0` / `^4.6.7` | Uncontrolled form handling & schema validation |
-| **React Native Keychain** | `^11.0.0` | Encrypted Keystore/Keychain storage for access & refresh tokens |
-| **AsyncStorage** | `^3.1.1` | Offline sports cache, favourites, and user preferences |
-| **React Native NetInfo** | `^12.0.1` | Real-time connectivity and reachability listener |
-| **React Native Vector Icons** | `^10.3.0` | Feather icon system |
-| **React Native Safe Area Context** | `^5.11.1` | Edge-to-edge system bar and gesture inset handling |
-| **Jest, ESLint, Prettier** | `29.6.3` / `8.x` | Unit testing and code formatting |
+| **React Native CLI** | `0.88.1` | Native mobile runtime (`New Architecture` + Hermes) |
+| **React** | `19.3.0` | Declarative UI layer |
+| **TypeScript** | `6.0.3` | End-to-end static type checking |
+| **React Navigation** | `^7.x` | Native Stack & Floating Capsule Bottom Tab navigation |
+| **Redux Toolkit & RTK Query** | `^2.15.0` | Predictable global state, request caching & tag invalidation |
+| **React Hook Form & Zod** | `^7.92.0` / `^4.6.7` | Form state management & declarative validation |
+| **React Native Keychain** | `^11.0.0` | Hardware-encrypted Keystore / Keychain token storage |
+| **AsyncStorage** | `^3.1.1` | Local offline sports cache, favourites & theme persistence |
+| **React Native NetInfo** | `^12.0.1` | Network connectivity & reachability monitoring |
+| **React Native Vector Icons** | `^10.3.0` | Consistent Feather icon library |
+| **React Native Safe Area Context** | `^5.11.1` | Edge-to-edge inset and bottom navigation clearance |
+| **Jest, ESLint, Prettier** | `29.6.3` / `8.x` | Automated unit testing & code linting |
 
 ---
 
-## 5. Application Architecture & Folder Structure
+## 5. Architecture Overview & Project Structure
 
-Scoreline follows a **vertical feature-sliced architecture**, separating shared UI primitives, navigation, storage adapters, and Redux state slices:
+Scoreline uses a **vertical feature-sliced architecture**, separating UI components, navigation stacks, API clients, Redux slices, and persistence adapters:
 
 ```text
 Scoreline/
-├── android/                        # Android Gradle project, manifest, and signing config
-├── docs/screenshots/               # Real device screenshots captured via ADB
-├── __tests__/                      # Jest unit & component test suites
+├── android/                        # Android Gradle project, manifest, signing config
+├── docs/screenshots/               # Real screenshots captured on physical Android hardware
+├── __tests__/                      # Automated Jest test suites
 ├── src/
 │   ├── app/
-│   │   ├── hooks.ts                # Typed useAppDispatch / useAppSelector hooks
-│   │   └── store.ts                # Redux Toolkit store + RTK Query middleware
+│   │   ├── hooks.ts                # Typed Redux hooks
+│   │   └── store.ts                # Store configuration & RTK Query middleware
 │   ├── components/
-│   │   ├── common/                 # AppButton, AppTextInput, SearchBar, ThemeToggle, ScreenContainer, etc.
+│   │   ├── common/                 # AppButton, AppTextInput, SearchBar, ThemeToggle, ScreenContainer
 │   │   ├── feedback/               # OfflineBanner, LoadingSkeleton, ErrorState, EmptyState, Snackbar
 │   │   └── sports/                 # TeamCard, CategoryChip, FavouriteButton
 │   ├── features/
-│   │   ├── auth/                   # authApi, authSlice, Zod schemas, Splash/Login/Register screens
+│   │   ├── auth/                   # DummyJSON auth API, authSlice, Zod schemas, Splash/Login/Register
 │   │   ├── favourites/             # favouritesSlice & FavouritesScreen
-│   │   ├── offline/                # offlineSlice & useNetworkStatus hook
+│   │   ├── offline/                # offlineSlice & NetInfo hook
 │   │   ├── settings/               # settingsSlice & ProfileScreen
-│   │   └── sports/                 # sportsApi, normalizers, HomeScreen, TeamDetailsScreen
-│   ├── navigation/                 # RootNavigator, AuthNavigator, MainTabNavigator, Stacks
+│   │   └── sports/                 # TheSportsDB API, field normalizer, Home & TeamDetails screens
+│   ├── navigation/                 # RootNavigator, AuthNavigator, MainTabNavigator, typed stacks
 │   ├── services/
-│   │   ├── api/apiConfig.ts        # Centralized API URLs and league definitions
+│   │   ├── api/apiConfig.ts        # Centralized API URLs and league configurations
 │   │   └── network/networkService.ts
-│   ├── storage/                    # secureStorage, cacheStorage, favouritesStorage, preferencesStorage
+│   ├── storage/                    # secureStorage (Keychain), cacheStorage, favouritesStorage, preferences
 │   └── theme/                      # Light/Dark palettes, radii, spacing, typography, ThemeContext
-├── App.tsx                         # Root provider, theme hydration, network listener, Snackbar host
-├── babel.config.js                 # Metro Babel preset + export-namespace plugin
-└── jest.config.js                  # Jest CJS module mappings & RN mocks
+├── App.tsx                         # Provider root, theme hydration, network listener & Snackbar
+├── babel.config.js                 # Metro Babel preset & export-namespace plugin
+└── jest.config.js                  # Jest CJS mappings & RN setup mocks
 ```
 
 ---
 
-## 6. API Integration & Endpoints
+## 6. Authentication & Public Demo Credentials
 
-Centralized in [`src/services/api/apiConfig.ts`](src/services/api/apiConfig.ts).
-
-### DummyJSON Authentication API
-Base URL: `https://dummyjson.com`
-
-| Endpoint | Method | Usage |
-| :--- | :--- | :--- |
-| `/auth/login` | `POST` | Authenticates user and returns `accessToken`, `refreshToken`, and profile |
-| `/users/add` | `POST` | Simulated account registration on DummyJSON |
-| `/auth/me` | `GET` | Verified authenticated user endpoint (with Bearer token header) |
-| `/auth/refresh` | `POST` | Token refresh endpoint |
-
-### TheSportsDB API (v1 Free Test Key `123`)
-Base URL: `https://www.thesportsdb.com/api/v1/json/123`
-
-| Endpoint | Usage |
-| :--- | :--- |
-| `/all_sports.php` | Fetches real sport categories and category imagery (`strSportThumb`) |
-| `/all_leagues.php` | Retrieves global leagues catalog |
-| `/lookupleague.php?id={idLeague}` | Retrieves individual league metadata |
-| `/search_all_teams.php?l={league}` | Fetches club rosters for selected leagues |
-| `/searchteams.php?t={query}` | Debounced global team search |
-| `/lookupteam.php?id={idTeam}` | Fetches full club profile, stadium, badge, banner, and description |
-
-`normalizeTeam` in [`src/features/sports/api/sportsApi.ts`](src/features/sports/api/sportsApi.ts) harmonizes current v1 payload fields (`strBadge`, `strLogo`, `strBanner`, `strFanart1`, `strTeamAlternate`, `strLocation`) with legacy equivalents (`strTeamBadge`, `strTeamLogo`, `strTeamBanner`, `strAlternate`, `strStadiumLocation`).
-
----
-
-## 7. Authentication Workflow & Demo Credentials
-
-1. **Startup Hydration (`SplashScreen`)**: Reads encrypted credentials from `react-native-keychain` and profile metadata from `AsyncStorage`. If present, restores the authenticated session immediately without blocking on the network.
-2. **Sign In (`LoginScreen`)**: Validates inputs with Zod, calls `POST /auth/login`, saves tokens in Android Keystore / iOS Keychain, caches non-sensitive profile data for offline display, and navigates into the Main tab navigator.
-3. **Registration (`RegisterScreen`)**: Validates fields locally via Zod and submits to `POST /users/add`, displaying a confirmation modal explaining DummyJSON's simulated mock registration before guiding the user to Sign In.
-4. **Sign Out (`ProfileScreen`)**: Prompts via a rounded confirmation dialog, clears Keychain tokens, removes cached user profile, and resets in-memory session state.
+1. **Startup Hydration (`SplashScreen`)**: Reads encrypted credentials from `react-native-keychain` (`com.scoreline.auth.tokens`) and cached profile metadata from `AsyncStorage`. Authentication tokens are **never** written to `AsyncStorage`.
+2. **Sign In (`LoginScreen`)**: Validates fields via Zod, authenticates via `POST https://dummyjson.com/auth/login`, saves `accessToken` and `refreshToken` in Keychain / Keystore, caches user profile info locally for offline greeting, and navigates to the main tabs.
+3. **Registration (`RegisterScreen`)**: Validates input fields locally with Zod, submits to `POST https://dummyjson.com/users/add`, and presents a confirmation modal directing the user to Sign In.
+4. **Sign Out (`ProfileScreen`)**: Prompts via a confirmation dialog, wipes Keychain credentials (`clearSecureTokens`), clears cached user profile data, resets Redux auth state, and returns to the Auth stack.
 
 ### Demo Login Credentials
 
 Tap **Quick Demo Access** on the Sign In screen or enter:
 
-| Username | Password | Account |
+| Username | Password | Display Name |
 | :--- | :--- | :--- |
 | `emilys` | `emilyspass` | Emily Johnson |
 
 ---
 
-## 8. State Management, Offline-First & Persistence
+## 7. TheSportsDB API Integration & Endpoints
 
-### Redux Toolkit & RTK Query
-- `auth`, `favourites`, `offline`, and `settings` slices manage synchronous application state in [`src/app/store.ts`](src/app/store.ts).
-- `authApi` and `sportsApi` manage caching (`keepUnusedDataFor: 300`), request deduplication, and tag invalidation (`['Sports', 'Teams', 'TeamDetails']`).
+Centralized in [`src/services/api/apiConfig.ts`](src/services/api/apiConfig.ts):
 
-### Offline-First Architecture
-- **Automatic Caching**: Every successful `getTeamsByLeague` and `getTeamDetails` response is stored in `AsyncStorage` (`@scoreline_sports_list_cache_v1`, `@scoreline_team_details_cache_v1`).
-- **Offline Fallback**: When `NetInfo` detects loss of internet connectivity (`!isOnline`), `OfflineBanner` appears, `HomeScreen` serves the last cached list with a `CachedDataIndicator` timestamp, local search filters cached teams seamlessly, and `TeamDetailsScreen` falls back to cached or passed team data.
-- **Auto Reconnection**: Upon returning online, [`networkService.ts`](src/services/network/networkService.ts) invalidates RTK Query tags (`Sports`, `Teams`, `TeamDetails`) to refresh live data and triggers a confirmation `Snackbar`.
+### DummyJSON Auth API
+Base URL: `https://dummyjson.com`
 
-### Favourites & Theme Persistence
-- **User-Scoped Favourites**: Saved in `AsyncStorage` under `@scoreline_user_favourites_v1_{username}` so favourites remain isolated across different users and accessible offline.
-- **Light / Dark Mode**: Persisted under `@scoreline_theme_mode_v1` and restored in [`App.tsx`](App.tsx) before render.
-
----
-
-## 9. Crystal Glass & Marble UI Design
-
-Inspired by translucent layered glass and polished stone surfaces without heavy real-time blur overhead (smooth 60 fps performance on budget Android hardware):
-
-| Token | Light Mode | Dark Mode |
+| Endpoint | Method | Purpose |
 | :--- | :--- | :--- |
-| **Background** | `#F5F6F8` | `#101418` |
-| **Surface** | `#FFFFFF` | `#20262B` |
-| **Primary Text** | `#15191E` | `#F5F7FA` |
-| **Secondary Text** | `#737C87` | `#A4ADB6` |
-| **Accent** | `#182820` | `#D9F4C7` |
+| `/auth/login` | `POST` | Authenticates credentials and issues session tokens |
+| `/users/add` | `POST` | Simulates user registration |
+| `/auth/me` | `GET` | Verified current-user profile endpoint |
+| `/auth/refresh` | `POST` | Refreshes active session tokens |
 
-- **Measurements**: `20 dp` screen padding, `24–28 dp` marble card corners, `55 dp` fully rounded primary buttons, `68 dp` floating capsule navigation (`34 dp` radius) with safe-area bottom clearance, minimum `48 dp` touch targets, and `150–220 ms` native-driver animations.
+### TheSportsDB API (v1 Free Test Key `123`)
+Base URL: `https://www.thesportsdb.com/api/v1/json/123`
+
+| Endpoint | Purpose |
+| :--- | :--- |
+| `/all_sports.php` | Fetches sports categories and real category hero imagery (`strSportThumb`) |
+| `/all_leagues.php` | Retrieves available sports leagues |
+| `/lookupleague.php?id={idLeague}` | Retrieves individual league metadata |
+| `/search_all_teams.php?l={league}` | Fetches clubs for the selected league |
+| `/searchteams.php?t={query}` | Debounced global club search |
+| `/lookupteam.php?id={idTeam}` | Fetches full club details by team ID |
+
+[`normalizeTeam`](src/features/sports/api/sportsApi.ts) normalizes current v1 response keys (`strBadge`, `strLogo`, `strBanner`, `strFanart1`, `strTeamAlternate`, `strLocation`) with legacy fields so imagery and venue metadata display consistently.
 
 ---
 
-## 10. Installation & Development Commands
+## 8. State Management & RTK Query
+
+- **Redux Toolkit (`src/app/store.ts`)**: Manages synchronous global slices (`auth`, `favourites`, `offline`, `settings`) with strict TypeScript hooks (`useAppDispatch`, `useAppSelector`).
+- **RTK Query (`authApi`, `sportsApi`)**: Handles asynchronous API requests, automatic request deduplication, 5-minute cache retention (`keepUnusedDataFor: 300`), and tag-based invalidation (`['Sports', 'Teams', 'TeamDetails']`).
+
+---
+
+## 9. Offline-First Architecture & Favourites Persistence
+
+```text
+[UI Screens] ──► [RTK Query / Redux]
+                      │
+          ┌───────────┴───────────┐
+          ▼                       ▼
+      (Online)                (Offline)
+  Fetch TheSportsDB       Read AsyncStorage Cache
+  & Persist Snapshot      & Show Offline Banner
+```
+
+- **Sports List & Details Cache**: Successful online responses are persisted to `AsyncStorage` (`@scoreline_sports_list_cache_v1` and `@scoreline_team_details_cache_v1`).
+- **Offline Continuity**: When connectivity drops, `OfflineBanner` appears, the last loaded teams list remains browsable with a `CachedDataIndicator` timestamp, local search filters cached teams, and `TeamDetailsScreen` resolves details from local cache by `teamId`.
+- **Automatic Reconnection**: When `NetInfo` detects connectivity restoration in [`networkService.ts`](src/services/network/networkService.ts), RTK Query tags are invalidated to refresh data automatically and display a confirmation `Snackbar`.
+- **Favourites Persistence**: Stored under user-scoped keys (`@scoreline_user_favourites_v1_{username}`) so favourites persist across restarts and remain isolated per account.
+
+---
+
+## 10. Crystal Glass & Marble UI & Light/Dark Mode
+
+- **Design Tokens**: Centralized in `src/theme/` with Light (`#F5F6F8` background, `#FFFFFF` surface, `#15191E` text, `#737C87` secondary, `#182820` accent) and Dark (`#101418` background, `#20262B` surface, `#F5F7FA` text, `#A4ADB6` secondary, `#D9F4C7` accent) palettes.
+- **Persistent Theme Switching**: Animated pill `ThemeToggle` on Profile persists `@scoreline_theme_mode_v1` in `AsyncStorage` and hydrates it on launch in [`App.tsx`](App.tsx).
+- **Layout Ergonomics**: `20 dp` screen padding, `24–28 dp` marble card radius, `55 dp` pill buttons, `68 dp` floating capsule navigation (`34 dp` radius) with safe-area bottom clearance, Android edge-to-edge keyboard height adjustment, and `48 dp` minimum touch targets.
+
+---
+
+## 11. Key Decisions
+
+> **Note for Review**: The technical decisions below summarize the architecture actually implemented in Scoreline and are flagged so you can review and adapt the phrasing into your own words before final presentation.
+
+1. **RTK Query + AsyncStorage Snapshot Caching over Complex Local Databases**:
+   - *Decision*: Paired RTK Query (`keepUnusedDataFor: 300`, tag invalidation) with lightweight JSON snapshots in `AsyncStorage` instead of introducing SQLite/WatermelonDB.
+   - *Rationale*: Keeps bundle size small, eliminates schema-migration boilerplate for public read-mostly APIs, and still guarantees instant offline startup and automatic background refresh upon reconnection.
+2. **Hardware Keystore vs AsyncStorage Storage Separation**:
+   - *Decision*: Stored `accessToken` and `refreshToken` exclusively in `react-native-keychain` while storing favourites, theme preferences, and team caches in `AsyncStorage`.
+   - *Rationale*: Enforces clear security boundaries by protecting credentials with platform encryption without slowing down synchronous UI caches.
+3. **Alpha-Blended Marble Surfaces & Edge-to-Edge Keyboard Handling**:
+   - *Decision*: Implemented translucent RGBA glass fills (`colors.card`, `colors.glassPill`) rather than native blur shaders, and tracked Android `Keyboard` events directly in `ScreenContainer` alongside `useSafeAreaInsets`.
+   - *Rationale*: Delivers smooth scrolling on entry-level Android hardware (`Samsung Galaxy M04`) and prevents Android's `edgeToEdgeEnabled=true` mode from hiding password inputs or overlapping the floating bottom bar.
+
+---
+
+## 12. Setup, Development & Android Build Instructions
 
 ### Prerequisites
 - Node.js `>= 22.x` & npm `>= 10.x`
-- Java JDK `21` (`JAVA_HOME` configured)
-- Android SDK Platform `34+` / `37`, Build-Tools, NDK `27.1.12297006`, CMake, and ADB (`ANDROID_HOME` configured)
+- Java JDK `21` (`JAVA_HOME`)
+- Android SDK Platform `34+` / `37`, Build-Tools, NDK `27.1.12297006`, CMake & ADB (`ANDROID_HOME`)
 
 ### Setup
 ```bash
@@ -206,52 +215,39 @@ npm install --legacy-peer-deps
 ### Development Commands
 ```bash
 npm run start       # Start Metro bundler
-npm run android     # Build & run debug APK on connected device
+npm run android     # Build & run debug APK on connected Android device
 npm run typecheck   # Run TypeScript check (tsc --noEmit)
-npm run lint        # Run ESLint across project
-npm test            # Run Jest test suite
+npm run lint        # Run ESLint across codebase
+npm test            # Run automated Jest tests
 ```
 
----
-
-## 11. Android Standalone Release Build
-
-To package an offline standalone APK containing the embedded Hermes JS bundle (`assets/index.android.bundle`):
-
+### Standalone Android Release Build
 ```bash
 cd android
 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-Output APK path: `android/app/build/outputs/apk/release/app-release.apk`
+---
 
-Install onto a USB-connected Android device while preserving user data:
+## 13. Testing Instructions & Verified Results
+
+Run all automated verification checks from the project root:
+
 ```bash
-adb install -r android/app/build/outputs/apk/release/app-release.apk
+npm run typecheck
+npm run lint
+npm test -- --watchAll=false
 ```
 
----
-
-## 12. Key Technical Decisions
-
-1. **RTK Query + AsyncStorage Hydration**: Combines automatic request deduplication and tag invalidation online with deterministic local JSON snapshots offline.
-2. **Hardware Keystore vs AsyncStorage Separation**: Access and refresh tokens stay encrypted in Android Keystore / iOS Keychain via `react-native-keychain`, while non-sensitive UI caches and preferences remain in `AsyncStorage`.
-3. **Edge-to-Edge Safe Area & Keyboard Handling**: Custom `ScreenContainer` tracks Android keyboard height directly via `Keyboard` events alongside `useSafeAreaInsets` so focused password fields, primary CTAs, and scrolled list items stay clear of both the soft keyboard and the floating capsule navigation bar.
-4. **Lightweight Glass Surfaces**: Uses alpha-blended translucent fills and hairline borders instead of heavy GPU blur filters to keep scrolling responsive on entry-level devices such as the Samsung Galaxy M04.
-
----
-
-## 13. Testing & Verified Results
-
-All automated checks pass cleanly:
-
+Verified output:
 ```text
 > tsc --noEmit     -> 0 errors
 > eslint .         -> 0 errors
 > jest --watchAll=false
 
-PASS __tests__/themePreferences.test.ts
 PASS __tests__/authValidation.test.ts
+PASS __tests__/themePreferences.test.ts
 PASS __tests__/favouritesReducer.test.ts
 PASS __tests__/offlineCache.test.ts
 PASS __tests__/App.test.tsx
@@ -264,10 +260,6 @@ Tests:       19 passed, 19 total
 
 ## 14. Known Limitations
 
-- **TheSportsDB Free Test Key (`123`)**: Limits league queries to 10 clubs per league and applies Cloudflare IP rate limiting (`1015`) when bursts of rapid queries occur.
-- **DummyJSON Registration**: `POST /users/add` simulates user creation without persisting new accounts remotely; login verification uses DummyJSON's public accounts (such as `emilys` / `emilyspass`).
-- **Offline Search Scope**: Searching while offline filters teams present in the last cached league list (`SportsListCache`), while all saved favourites remain viewable offline.
-
----
-
-**Author**: Kirusigan (`234109F`) · **Module**: IN3210 Mobile Applications Development
+- **TheSportsDB Free Test Key (`123`)**: Caps league team queries at 10 clubs per league and applies Cloudflare rate limiting (`1015`) during bursts of rapid requests.
+- **DummyJSON Simulated Registration**: `POST /users/add` returns a simulated registration payload without persisting new accounts remotely; login verification uses DummyJSON test accounts (`emilys` / `emilyspass`).
+- **Offline Search Scope**: Global API search requires internet connectivity; while offline, search filters the last cached league team list alongside persisted favourites.
